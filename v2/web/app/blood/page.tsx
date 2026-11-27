@@ -1,0 +1,102 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { rpc, supabaseServer } from '@/lib/supabase/server'
+import type { MyStatus, Snapshot } from '@/lib/blood/types'
+import { Notice } from '@/components/ui'
+import { bn } from '@/lib/blood/text'
+import { TeamHours } from '@/components/TeamHours'
+import { signOut } from '../login/actions'
+import { VerifyForm } from './VerifyForm'
+
+export const dynamic = 'force-dynamic'
+
+const steps = [
+  'হাসপাতাল যে গ্রুপ চেয়েছে, কত ব্যাগ, কোন হাসপাতাল আর কখন লাগবে, এটুকু দিন।',
+  'হাসপাতালের এলাকায় যেতে রাজি এমন ডোনারদের কার্ড আসবে, প্রথমে তিনজন।',
+  'একটি করে নম্বর খুলে নিজে কল করুন, তারপর এক ট্যাপে জানান কী হলো।',
+  'কাউকে না পেলে যেকোনো সময় "সাহায্য চাই" চাপুন। ব্লাড টিম আপনার আপডেট দেখে কাজ শুরু করবে।',
+]
+
+export default async function BloodHome() {
+  const supabase = await supabaseServer()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) {
+    return (
+      <section className="grid gap-6">
+        <div className="grid gap-2">
+          <h1 className="text-3xl font-bold">রক্ত দরকার?</h1>
+          <p className="text-muted">
+            চলতি UIU শিক্ষার্থীরা এখানে নিজেরাই রক্তদাতা খুঁজে কল করতে পারেন। আমরা জরুরি চিকিৎসা সেবা নই।
+            রক্ত দেওয়া যাবে কি না, সেটা হাসপাতাল বা ব্লাড ব্যাংক ঠিক করে।
+          </p>
+        </div>
+        <ol className="grid gap-3">
+          {steps.map((s, i) => (
+            <li key={s} className="flex gap-3">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white">{bn(i + 1)}</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+        <Link href="/login?next=/blood" className="grid min-h-12 place-items-center rounded-lg bg-blood font-semibold text-white">
+          UIU ইমেইল দিয়ে শুরু করুন
+        </Link>
+      </section>
+    )
+  }
+
+  const status = await rpc<MyStatus>('my_status')
+  const me = status.ok ? status.data : null
+
+  if (me?.suspended) {
+    return <Notice tone="blood">আপনার অ্যাকাউন্ট এখন স্থগিত আছে। প্রশ্ন থাকলে ক্লাবের ব্লাড টিমের সঙ্গে যোগাযোগ করুন।</Notice>
+  }
+
+  if (!me?.verified) {
+    return (
+      <section className="grid gap-5">
+        <h1 className="text-2xl font-bold">একবার যাচাই করুন</h1>
+        <div className="rounded-xl bg-sheet p-5">
+          <VerifyForm email={user.email ?? ''} />
+        </div>
+        <SignOut />
+      </section>
+    )
+  }
+
+  const last = await rpc<Snapshot | null>('get_my_request', { p_request_id: null })
+  if (last.ok && last.data?.request.status === 'open') redirect('/blood/request')
+
+  return (
+    <section className="grid gap-6">
+      <div className="grid gap-2">
+        <h1 className="text-3xl font-bold">রক্ত দরকার?</h1>
+        <p className="text-muted">আপনি যাচাইকৃত। নতুন রিকোয়েস্ট দিলে সঙ্গে সঙ্গে ডোনারের কার্ড দেখাবে।</p>
+      </div>
+      <Link href="/blood/new" className="grid min-h-14 place-items-center rounded-lg bg-blood text-lg font-semibold text-white">
+        নতুন রিকোয়েস্ট দিন
+      </Link>
+      {last.ok && last.data && (
+        <p className="text-[15px] text-muted">
+          শেষ রিকোয়েস্ট {last.data.request.ref}: {last.data.request.status === 'fulfilled' ? 'রক্ত পাওয়া গেছে' : 'বন্ধ'}
+        </p>
+      )}
+      <TeamHours />
+      <div className="flex flex-wrap items-center gap-4">
+        {me.roles.some((r) => r === 'blood_coordinator' || r === 'site_admin') && (
+          <Link href="/coordinator" className="font-semibold underline underline-offset-4">কো-অর্ডিনেটর পাতা</Link>
+        )}
+        <SignOut />
+      </div>
+    </section>
+  )
+}
+
+function SignOut() {
+  return (
+    <form action={signOut}>
+      <button className="text-muted underline underline-offset-4" type="submit">লগআউট</button>
+    </form>
+  )
+}

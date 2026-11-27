@@ -16,7 +16,29 @@ npx -y supabase@3.4.0 test db --workdir v2    # সব পরীক্ষা
 npx -y supabase@3.4.0 stop --workdir v2
 ```
 
-Studio: http://127.0.0.1:54323
+Studio: http://127.0.0.1:54323 · লোকাল ইমেইল (লগইন কোড): http://127.0.0.1:54324
+
+### ব্লাড অ্যাপ (`v2/web`)
+
+```powershell
+cd v2/web
+copy .env.example .env.local   # তারপর PUBLISHABLE_KEY বসান (npx supabase status --workdir ..)
+npm install
+npm run dev                    # http://localhost:3100
+```
+
+| পাতা | কে ব্যবহার করবেন |
+| --- | --- |
+| `/blood` | শিক্ষার্থী: শুরু, লগইন, একবার যাচাই |
+| `/blood/new` | শিক্ষার্থী: ৬টি তথ্যে রিকোয়েস্ট |
+| `/blood/request` | শিক্ষার্থী: কার্ড, একটি করে নম্বর, ফলাফল, সাহায্য চাই |
+| `/coordinator`, `/coordinator/[id]` | ব্লাড কো-অর্ডিনেটর: খোলা রিকোয়েস্ট, টাইমলাইন, অতিরিক্ত নম্বর, এলাকা |
+| `/donor/[token]` | ডোনার (লগইন ছাড়া): তথ্য ঠিক করা, বিরতি, সম্মতি, মুছে ফেলা |
+
+লগইন হয় ইমেইলে আসা ৬ সংখ্যার কোড দিয়ে। আসল প্রজেক্টে Auth > Email Templates > Magic Link-এ
+`supabase/templates/magic_link.html`-এর লেখাটা বসাতে হবে, নইলে ইমেইলে কোড যাবে না।
+
+ডোনারের নম্বর শুধু সার্ভার থেকে, খোলার মুহূর্তে আসে। সেটা পাতার মেমরিতেই থাকে, ব্রাউজারে কোথাও সেভ হয় না।
 
 ## ফাইল
 

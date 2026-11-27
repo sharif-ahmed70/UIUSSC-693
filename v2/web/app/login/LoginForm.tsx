@@ -1,0 +1,43 @@
+'use client'
+
+import { useActionState } from 'react'
+import { Button, Field, Notice, inputClass } from '@/components/ui'
+import { sendCode, verifyCode, type LoginState } from './actions'
+
+export function LoginForm({ next }: { next: string }) {
+  const [state, action, pending] = useActionState(
+    async (prev: LoginState, form: FormData) => (prev.step === 'email' ? sendCode(prev, form) : verifyCode(prev, form)),
+    { step: 'email', email: '' } as LoginState,
+  )
+
+  return (
+    <form action={action} className="grid gap-4">
+      <input type="hidden" name="next" value={next} />
+      {state.step === 'email' ? (
+        <Field label="UIU ইমেইল" hint="যেমন: name@student.uiu.ac.bd। পাসওয়ার্ড লাগবে না।">
+          <input
+            id="email" name="email" type="email" inputMode="email" autoComplete="email" required
+            defaultValue={state.email} className={inputClass} placeholder="name@student.uiu.ac.bd"
+          />
+        </Field>
+      ) : (
+        <>
+          {state.info && <Notice tone="go">{state.info}</Notice>}
+          <Field label="ইমেইলে আসা কোড">
+            <input
+              id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6}
+              required autoFocus className={`${inputClass} text-center text-2xl tracking-[0.4em] tabular`}
+            />
+          </Field>
+        </>
+      )}
+      {state.error && <Notice tone="blood">{state.error}</Notice>}
+      <Button tone="blood" type="submit" disabled={pending}>
+        {pending ? 'একটু অপেক্ষা করুন…' : state.step === 'email' ? 'কোড পাঠান' : 'লগইন করুন'}
+      </Button>
+      {state.step === 'code' && (
+        <Button tone="quiet" type="submit" name="intent" value="back" formNoValidate>অন্য ইমেইল দিন</Button>
+      )}
+    </form>
+  )
+}
