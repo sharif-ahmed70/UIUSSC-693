@@ -31,7 +31,6 @@ export default async function PlatformRolesPage(){
               </label>
               <select name="role" className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm" required>
                 <option value="membership_admin">Membership Admin</option>
-                <option value="club_admin">Club Admin</option>
                 <option value="content_admin">Content Admin</option>
                 <option value="department_admin">Department Admin</option>
                 <option value="super_admin">Super Admin</option>

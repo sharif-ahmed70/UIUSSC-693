@@ -35,6 +35,11 @@ type AssigneeRow = {
   volunteer_profile_id: string
   assignment_role: EventTaskAssignee['role']
   assignment_status: EventTaskAssignee['status']
+  position_name_snapshot: string | null
+  department_role_snapshot: string | null
+  accepted_at: string | null
+  completed_at: string | null
+  approved_at: string | null
   volunteer_profiles: { full_name: string | null; email: string | null } | null
 }
 
@@ -102,6 +107,11 @@ function mapAssignee(row: AssigneeRow): EventTaskAssignee{
     email: row.volunteer_profiles?.email ?? null,
     role: row.assignment_role,
     status: row.assignment_status,
+    positionNameSnapshot: row.position_name_snapshot,
+    departmentRoleSnapshot: row.department_role_snapshot,
+    acceptedAt: row.accepted_at,
+    completedAt: row.completed_at,
+    approvedAt: row.approved_at,
   }
 }
 
@@ -110,7 +120,7 @@ async function getTaskAssignees(taskIds: string[]){
   const { data } = taskIds.length
     ? await supabase
         .from('event_task_assignees')
-        .select('id,task_id,volunteer_profile_id,assignment_role,assignment_status,volunteer_profiles(full_name,email)')
+        .select('id,task_id,volunteer_profile_id,assignment_role,assignment_status,position_name_snapshot,department_role_snapshot,accepted_at,completed_at,approved_at,volunteer_profiles(full_name,email)')
         .in('task_id', taskIds)
     : { data: [] }
 

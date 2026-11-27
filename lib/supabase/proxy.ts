@@ -34,9 +34,12 @@ export async function updateSupabaseSession(request: NextRequest){
   })
 
   const { error } = await supabase.auth.getClaims()
-  const isStaffRoute = request.nextUrl.pathname === '/staff' || request.nextUrl.pathname.startsWith('/staff/')
+  const protectedPrefixes = ['/staff', '/admin', '/member', '/student', '/panel', '/notifications']
+  const isProtectedRoute = protectedPrefixes.some((prefix) =>
+    request.nextUrl.pathname === prefix || request.nextUrl.pathname.startsWith(`${prefix}/`)
+  )
 
-  if (isStaffRoute && error) {
+  if (isProtectedRoute && error) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/login'
     redirectUrl.search = `next=${encodeURIComponent(request.nextUrl.pathname)}`

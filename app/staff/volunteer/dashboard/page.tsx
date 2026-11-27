@@ -9,6 +9,10 @@ type VolunteerDashboardPageProps = {
     module?: string
     eventId?: string
     attendanceType?: string
+    search?: string
+    memberType?: string
+    department?: string
+    page?: string
   }>
 }
 
@@ -20,7 +24,14 @@ export default async function VolunteerDepartmentDashboardPage({ searchParams }:
   const params = await searchParams
   const activeModule = normalizeModule(params.module)
   const attendanceType = params.attendanceType === 'booth' ? 'booth' : 'meeting'
-  const data = await getVolunteerDashboardData({ eventId: params.eventId, attendanceType })
+  const data = await getVolunteerDashboardData({
+    eventId: params.eventId,
+    attendanceType,
+    search: params.search,
+    memberType: params.memberType,
+    department: params.department,
+    page: Number(params.page) || 1,
+  })
 
   return <VolunteerDashboard data={data} activeModule={activeModule} attendanceType={attendanceType} />
 }

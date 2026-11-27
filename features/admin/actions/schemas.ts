@@ -28,7 +28,7 @@ export const departmentRoleSchema = z.object({
 
 export const platformRoleAssignSchema = z.object({
   profileId: idSchema,
-  role: z.enum(['super_admin', 'club_admin', 'membership_admin', 'content_admin', 'department_admin']),
+  role: z.enum(['super_admin', 'membership_admin', 'content_admin', 'department_admin']),
   reason: reasonSchema,
 })
 

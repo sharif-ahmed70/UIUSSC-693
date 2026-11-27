@@ -47,7 +47,6 @@ export default function InvitationPlanForm({ action, options }: InvitationPlanFo
         <label htmlFor="intendedPlatformRole" className="text-sm font-extrabold text-uiussc-charcoal">Intended platform role</label>
         <select id="intendedPlatformRole" name="intendedPlatformRole" className="min-h-10 rounded-md border border-slate-200 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
           <option value="">No platform role intent</option>
-          <option value="club_admin">Club Admin</option>
           <option value="membership_admin">Membership Admin</option>
           <option value="content_admin">Content Admin</option>
           <option value="department_admin">Department Admin</option>

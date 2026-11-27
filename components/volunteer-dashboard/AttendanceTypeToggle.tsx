@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation'
 
 export default function AttendanceTypeToggle({
   attendanceType,
-  eventId,
+  basePath = '/staff/volunteer/dashboard?module=attendance',
 }: {
   attendanceType: 'meeting' | 'booth'
-  eventId: string | null
+  basePath?: string
 }){
   const router = useRouter()
 
@@ -17,12 +17,12 @@ export default function AttendanceTypeToggle({
       <div className="mt-3 flex flex-wrap gap-2">
         {[
           ['meeting', 'Meeting Attendance'],
-          ['booth', 'Booth Attendance'],
+          ['booth', 'Booth Duty Attendance'],
         ].map(([value, label]) => (
           <button
             key={value}
             type="button"
-            onClick={() => router.push(`/staff/volunteer/dashboard?module=attendance&attendanceType=${value}${eventId ? `&eventId=${eventId}` : ''}`)}
+            onClick={() => router.push(`${basePath}${basePath.includes('?') ? '&' : '?'}attendanceType=${value}`)}
             className={`rounded-md border px-4 py-2 text-sm font-extrabold transition ${
               attendanceType === value
                 ? 'border-uiussc-orange bg-orange-50 text-uiussc-orange'

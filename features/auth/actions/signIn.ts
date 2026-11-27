@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation'
 import { authMessages } from '@/features/auth/errors'
 import type { ActionState } from '@/features/auth/types'
 import { loginSchema } from '@/features/auth/schemas/loginSchema'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
-import { resolveStaffDestination } from '@/features/staff/routing/resolveStaffDestination'
+import { resolveAuthenticatedAccount } from '@/features/account/queries/resolveAuthenticatedAccount'
+import { resolveAuthenticatedDestination } from '@/features/account/routing/resolveAuthenticatedDestination'
 import { safeRedirectPath } from '@/lib/auth/safeRedirect'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 
@@ -35,7 +35,7 @@ export async function signInAction(_previousState: ActionState, formData: FormDa
     return { status: 'error', message: authMessages.invalidCredentials }
   }
 
-  const access = await getStaffAccessContext()
+  const account = await resolveAuthenticatedAccount()
   const requestedPath = safeRedirectPath(parsed.data.next, '/staff')
-  redirect(resolveStaffDestination(access, requestedPath))
+  redirect(resolveAuthenticatedDestination(account, requestedPath))
 }

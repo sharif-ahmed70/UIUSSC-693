@@ -15,3 +15,9 @@ pnpm-debug.log*
 
 .DS_Store
 Thumbs.db
+
+# Local test credentials: never commit (public repo)
+docs/development-test-users.md
+scripts/provision-development-test-accounts.mjs
+scripts/setup-all-test-users.mjs
+scripts/verify-super-admin-email-exception.ts

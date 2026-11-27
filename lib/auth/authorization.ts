@@ -31,7 +31,7 @@ export function hasClubPosition(access: StaffAccessContext, slugs: string[]){
 }
 
 export function hasOperationalOversight(access: StaffAccessContext){
-  return hasPlatformRole(access, ['club_admin', 'super_admin']) || hasClubPosition(access, ['president', 'vice-president', 'general-secretary'])
+  return hasPlatformRole(access, ['super_admin']) || hasClubPosition(access, ['president', 'vice-president', 'general-secretary'])
 }
 
 export function canAccessDepartment(access: StaffAccessContext, departmentSlug: string){

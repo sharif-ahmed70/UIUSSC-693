@@ -1,4 +1,4 @@
-export const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const
+﻿export const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const
 
 export const bloodComponentTypes = ['whole_blood', 'packed_red_cells', 'platelets', 'plasma', 'other'] as const
 
@@ -32,4 +32,5 @@ export const bloodDonationStatuses = ['reported', 'under_review', 'verified', 'r
 
 export const publicBloodRequestStatuses = ['pending_review', 'verified', 'matching', 'fulfilled', 'cancelled'] as const
 
-export const bloodAvailabilityStatuses = ['available', 'temporarily_unavailable', 'unavailable'] as const
+export const bloodAvailabilityStatuses = ['unknown', 'available', 'temporarily_unavailable', 'unavailable', 'do_not_contact'] as const
+

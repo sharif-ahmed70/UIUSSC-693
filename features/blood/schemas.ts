@@ -4,9 +4,6 @@ import { bloodAvailabilityStatuses, bloodGroups } from './constants'
 const optionalText = z.string().trim().max(160).optional().transform((value) => value || '')
 
 export const publicBloodRequestSchema = z.object({
-  requesterName: z.string().trim().min(2, 'Enter requester name.').max(120),
-  phone: z.string().trim().min(7, 'Enter a valid phone number.').max(32),
-  email: z.string().trim().email('Enter a valid email.').optional().or(z.literal('')).transform((value) => value || ''),
   bloodGroup: z.enum(bloodGroups, 'Select a valid blood group.'),
   unitsRequested: z.coerce.number().int().min(1).max(8),
   neededAt: z.string().trim().min(1, 'Enter required date and time.'),

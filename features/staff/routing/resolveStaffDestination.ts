@@ -23,9 +23,9 @@ export function resolveStaffDestination(access: StaffAccessContext, requestedPat
     return '/staff/access-status'
   }
 
-  const isPlatformAdmin = access.platformRoles.includes('club_admin') || access.platformRoles.includes('super_admin')
+  const hasOperationalAccess = access.platformRoles.includes('super_admin') || access.clubPositions.length > 0
 
-  if (isPlatformAdmin) {
+  if (hasOperationalAccess) {
     return requestedPath.startsWith('/staff') ? requestedPath : '/staff'
   }
 

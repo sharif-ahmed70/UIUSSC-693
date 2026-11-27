@@ -15,3 +15,22 @@ export function formatDisplayDate(date: string){
     timeZone: 'Asia/Dhaka'
   }).format(new Date(date))
 }
+
+export function formatDisplayDateTime(date: string){
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Dhaka',
+  }).format(new Date(date))
+}
+
+export function parseDhakaLocalDateTime(value: string){
+  return new Date(`${value}${value.length === 16 ? ':00' : ''}+06:00`)
+}
+
+export function toDhakaIsoDateTime(value: string){
+  return parseDhakaLocalDateTime(value).toISOString()
+}

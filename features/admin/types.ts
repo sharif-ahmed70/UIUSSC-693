@@ -2,6 +2,7 @@ import type { StaffAccessContext } from '@/features/staff/types'
 
 export type AdminPermissions = {
   canReviewMembershipApplications: boolean
+  canReviewPanelApprovals: boolean
   canManageVolunteers: boolean
   canManageDepartments: boolean
   canManagePlatformRoles: boolean
@@ -11,9 +12,16 @@ export type AdminPermissions = {
   canReviewApprovalRequests: boolean
   canCreateStaffInvitations: boolean
   canManageEvents: boolean
+  canManageChecklists: boolean
   canViewBloodAdmin: boolean
   canViewCommittees: boolean
   canManageCommittees: boolean
+  canViewPerformance: boolean
+  canReviewPerformance: boolean
+  canManagePerformance: boolean
+  canViewImpact: boolean
+  canManageImpact: boolean
+  canVerifyImpact: boolean
 }
 
 export type AdminContext = {
@@ -38,3 +46,5 @@ export type AdminActionState = {
 export const initialAdminActionState: AdminActionState = {
   status: 'idle',
 }
+
+

@@ -4,14 +4,18 @@ import AdminActionForm from '@/components/admin/AdminActionForm'
 import EmptyState from '@/components/states/EmptyState'
 import { markAllNotificationsReadAction, markNotificationReadAction, updateNotificationPreferencesAction } from '@/features/notifications/actions'
 import { getNotifications } from '@/features/notifications/queries'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
+import { resolveAuthenticatedAccount } from '@/features/account/queries/resolveAuthenticatedAccount'
+import { resolveAuthenticatedDestination } from '@/features/account/routing/resolveAuthenticatedDestination'
 
 export default async function NotificationsPage(){
-  const [staff, data] = await Promise.all([getStaffAccessContext(), getNotifications()])
+  const account = await resolveAuthenticatedAccount()
+  const destination = resolveAuthenticatedDestination(account, '/notifications')
 
-  if (!staff.userId) {
-    redirect('/login?next=/notifications')
+  if (destination !== '/notifications') {
+    redirect(destination)
   }
+
+  const data = await getNotifications()
 
   const unreadCount = data.notifications.filter((notification) => !notification.is_read).length
   const preferences = data.preferences ?? {

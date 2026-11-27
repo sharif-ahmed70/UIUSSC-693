@@ -22,6 +22,9 @@ export default async function AdminEventDetailPage({ params }: { params: Promise
       <Link href={`/admin/events/${event.id}/tasks`} className="mb-5 inline-flex min-h-10 items-center rounded-md bg-uiussc-charcoal px-4 py-2 text-sm font-extrabold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
         Manage event tasks
       </Link>
+      <Link href={`/admin/events/${event.id}/checklist`} className="mb-5 ml-3 inline-flex min-h-10 items-center rounded-md bg-uiussc-orange px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#e85d00] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
+        Event checklist
+      </Link>
       {eventProgress && (
         <section className="mb-5 rounded-md border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,27 +1,17 @@
 import { notFound } from 'next/navigation'
 import BloodActionForm from '@/components/blood/BloodActionForm'
-import { updateBloodDonorAvailability } from '@/features/blood/actions'
-import { bloodGroups } from '@/features/blood/constants'
+import { updateDonorStatusAction } from '@/features/blood/actions'
+import { bloodAvailabilityStatuses, bloodGroups } from '@/features/blood/constants'
 import { formatBloodAvailability } from '@/features/blood/labels'
 import { getBloodCapabilities, getBloodDonors } from '@/features/blood/queries'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
-import { hasOperationalOversight, requireApprovedVolunteer } from '@/lib/auth/authorization'
 
 type BloodDonorsPageProps = {
   searchParams: Promise<{ bloodGroup?: string; availability?: string; location?: string }>
 }
 
-const availabilityOptions = ['unknown', 'available', 'temporarily_unavailable', 'unavailable', 'do_not_contact']
+const availabilityOptions = bloodAvailabilityStatuses
 
 export default async function BloodDonorsPage({ searchParams }: BloodDonorsPageProps){
-  const access = await getStaffAccessContext()
-  requireApprovedVolunteer(access)
-  const isBloodMember = access.approvedMemberships.some((membership) => membership.department.slug === 'blood')
-
-  if (!isBloodMember && !hasOperationalOversight(access)) {
-    notFound()
-  }
-
   const [params, capabilities] = await Promise.all([searchParams, getBloodCapabilities()])
 
   if (!capabilities.canManageDonors) {
@@ -59,6 +49,11 @@ export default async function BloodDonorsPage({ searchParams }: BloodDonorsPageP
                 <h2 className="font-extrabold text-uiussc-charcoal">{donor.display_name}</h2>
                 <p className="mt-2 text-sm text-slate-600">{donor.blood_group} - {donor.area ?? 'Area unknown'} - {donor.district ?? 'District unknown'}</p>
                 <p className="mt-1 text-sm text-slate-600">Last donation: {donor.self_reported_last_donation_date ?? 'not reported'}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-3 py-1">Responses: {donor.response_count}</span>
+                  <span className="rounded-full bg-slate-100 px-3 py-1">Verified donations: {donor.completed_donation_count}</span>
+                  <span className="rounded-full bg-slate-100 px-3 py-1">Active matches: {donor.active_match_count}</span>
+                </div>
               </div>
               <div className="text-right">
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{formatBloodAvailability(donor.availability_status)}</span>
@@ -66,7 +61,7 @@ export default async function BloodDonorsPage({ searchParams }: BloodDonorsPageP
               </div>
             </div>
             <div className="mt-4 border-t border-slate-200 pt-4">
-              <BloodActionForm action={updateBloodDonorAvailability} submitLabel="Update Availability">
+              <BloodActionForm action={updateDonorStatusAction} submitLabel="Update Availability">
                 <input type="hidden" name="donorId" value={donor.id} />
                 <select name="availabilityStatus" className="field text-sm" defaultValue={donor.availability_status}>
                   {availabilityOptions.map((status) => <option key={status} value={status}>{formatBloodAvailability(status)}</option>)}
@@ -81,3 +76,5 @@ export default async function BloodDonorsPage({ searchParams }: BloodDonorsPageP
     </div>
   )
 }
+
+

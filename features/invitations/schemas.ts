@@ -4,7 +4,7 @@ export const staffInvitationSchema = z.object({
   invitedEmail: z.email().trim().toLowerCase(),
   invitedName: z.string().trim().max(120).optional(),
   intendedClubPositionId: z.string().trim().optional(),
-  intendedPlatformRole: z.enum(['', 'club_admin', 'membership_admin', 'content_admin', 'department_admin']),
+  intendedPlatformRole: z.enum(['', 'membership_admin', 'content_admin', 'department_admin']),
   expiresAt: z.string().trim().optional(),
   departmentIds: z.array(z.uuid()),
   departmentRoles: z.array(z.enum(['department_head', 'deputy_head', 'executive'])),

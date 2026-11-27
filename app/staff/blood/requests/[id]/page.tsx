@@ -19,8 +19,6 @@ import {
   priorityBadgeClass,
 } from '@/features/blood/labels'
 import { getBloodCapabilities, getBloodExecutives, getBloodRequestDetail } from '@/features/blood/queries'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
-import { hasOperationalOversight, requireApprovedVolunteer } from '@/lib/auth/authorization'
 import { formatDisplayDate } from '@/lib/date'
 
 type BloodRequestDetailPageProps = {
@@ -29,14 +27,6 @@ type BloodRequestDetailPageProps = {
 
 export default async function BloodRequestDetailPage({ params }: BloodRequestDetailPageProps){
   const { id } = await params
-  const access = await getStaffAccessContext()
-  requireApprovedVolunteer(access)
-  const isBloodMember = access.approvedMemberships.some((membership) => membership.department.slug === 'blood')
-
-  if (!isBloodMember && !hasOperationalOversight(access)) {
-    notFound()
-  }
-
   const [detail, capabilities, executives] = await Promise.all([getBloodRequestDetail(id), getBloodCapabilities(), getBloodExecutives()])
 
   if (!detail) {

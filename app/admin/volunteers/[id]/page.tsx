@@ -38,6 +38,8 @@ export default async function VolunteerDetailPage({ params }: PageProps){
             <div className="mt-5">
               <Link href={`/admin/volunteers/${data.profile.id}/setup`} className="inline-flex min-h-10 items-center rounded-md bg-uiussc-orange px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#e85d00] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
                 {setupLabel}
+              </Link>              <Link href={`/admin/volunteers/${data.profile.id}/performance`} className="ml-3 inline-flex min-h-10 items-center rounded-md bg-uiussc-charcoal px-4 py-2 text-sm font-extrabold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
+                Performance foundation
               </Link>
             </div>
           </div>

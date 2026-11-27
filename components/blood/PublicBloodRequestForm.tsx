@@ -25,9 +25,6 @@ export default function PublicBloodRequestForm(){
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field name="requesterName" label="Requester name" error={error(state.fieldErrors, 'requesterName')} required />
-        <Field name="phone" label="Phone" type="tel" error={error(state.fieldErrors, 'phone')} required />
-        <Field name="email" label="Email" type="email" error={error(state.fieldErrors, 'email')} />
         <Select name="bloodGroup" label="Blood group" options={bloodGroups} error={error(state.fieldErrors, 'bloodGroup')} required />
         <Field name="unitsRequested" label="Units requested" type="number" min="1" max="8" error={error(state.fieldErrors, 'unitsRequested')} required />
         <Field name="neededAt" label="Required date and time" type="datetime-local" error={error(state.fieldErrors, 'neededAt')} required />
@@ -38,7 +35,7 @@ export default function PublicBloodRequestForm(){
         <Field name="requesterRelationship" label="Relationship to patient" error={error(state.fieldErrors, 'requesterRelationship')} />
         <Field name="patientReference" label="Patient reference" error={error(state.fieldErrors, 'patientReference')} />
       </div>
-      <p className="mt-4 text-sm leading-6 text-slate-600">Requests are reviewed by UIUSSC Blood Department before operational use. Private contact details are not published.</p>
+      <p className="mt-4 text-sm leading-6 text-slate-600">Your verified UIU account email and phone will be used for private follow-up. Requests are reviewed by the UIUSSC Blood Department before operational use.</p>
       {state.message && <Message status={state.status} message={state.message} />}
       <button type="submit" disabled={isPending} className="mt-5 rounded-md bg-uiussc-navy px-5 py-3 text-sm font-extrabold text-white transition hover:bg-uiussc-green focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-green/20 disabled:opacity-60">
         {isPending ? 'Submitting...' : 'Submit blood request'}

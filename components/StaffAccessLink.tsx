@@ -34,7 +34,7 @@ export default function StaffAccessLink({ className, onClick }: StaffAccessLinkP
 
   return (
     <Link href={isAuthenticated ? '/staff' : '/login'} onClick={onClick} className={className}>
-      {isAuthenticated ? 'Staff Dashboard' : 'Staff Login'}
+      {isAuthenticated ? 'My Dashboard' : 'Account Login'}
     </Link>
   )
 }

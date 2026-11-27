@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { bloodGroups } from './constants'
 import type { BloodFormState } from './formState'
 import { publicBloodDonorSchema, publicBloodRequestSchema } from './schemas'
 
@@ -35,9 +36,6 @@ function validationState(error: z.ZodError): BloodFormState{
 
 export async function submitPublicBloodRequest(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
   const parsed = publicBloodRequestSchema.safeParse({
-    requesterName: value(formData, 'requesterName'),
-    phone: value(formData, 'phone'),
-    email: value(formData, 'email'),
     bloodGroup: value(formData, 'bloodGroup'),
     unitsRequested: value(formData, 'unitsRequested'),
     neededAt: value(formData, 'neededAt'),
@@ -60,9 +58,9 @@ export async function submitPublicBloodRequest(_state: BloodFormState, formData:
 
   const supabase = await createServerSupabaseClient()
   const { data, error } = await (supabase.rpc as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: Array<{ public_reference_code: string }> | null; error: unknown }>)('submit_public_blood_request', {
-    p_requester_name: parsed.data.requesterName,
-    p_phone: parsed.data.phone,
-    p_email: parsed.data.email,
+    p_requester_name: '',
+    p_phone: '',
+    p_email: '',
     p_blood_group: parsed.data.bloodGroup,
     p_units_requested: parsed.data.unitsRequested,
     p_needed_at: new Date(parsed.data.neededAt).toISOString(),
@@ -75,7 +73,23 @@ export async function submitPublicBloodRequest(_state: BloodFormState, formData:
   })
 
   if (error) {
-    console.error('submit_public_blood_request', safeError(error))
+    const safe = safeError(error)
+    console.error('submit_public_blood_request', safe)
+    if (safe.message.includes('similar blood request') || safe.message.includes('active matching blood request')) {
+      return { status: 'error', message: 'You have already submitted this blood request. Please wait for the Blood Department to review it.' }
+    }
+    if (safe.message.includes('per hour')) {
+      return { status: 'error', message: 'You have already submitted a blood request recently. Please wait before submitting another request.' }
+    }
+    if (safe.message.includes('per day')) {
+      return { status: 'error', message: 'You have reached the daily blood request limit. Please contact UIUSSC directly if the request is urgent.' }
+    }
+    if (safe.message.includes('submission limit')) {
+      return { status: 'error', message: 'The submission limit has been reached. Please contact UIUSSC directly if the request is urgent.' }
+    }
+    if (safe.code === '42501') {
+      return { status: 'error', message: 'A verified and approved UIU account is required to submit a blood request.' }
+    }
     return { status: 'error', message: 'Blood request intake is unavailable right now. Please contact UIUSSC directly for emergencies.' }
   }
 
@@ -85,6 +99,62 @@ export async function submitPublicBloodRequest(_state: BloodFormState, formData:
   }
 }
 
+
+export async function requestNextBloodDonorBatchAction(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
+  const requestId = value(formData, 'requestId')
+  return callBloodRpc('next_batch_donors', {
+    p_request_id: requestId,
+  }, ['/staff/blood', '/staff/blood/requests', `/staff/blood/requests/${requestId}`, `/staff/blood/requests/${requestId}/match`])
+}
+
+export async function closeBloodRequestAction(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
+  const requestId = value(formData, 'requestId')
+  return callBloodRpc('close_request', {
+    p_request_id: requestId,
+    p_reason: value(formData, 'reason'),
+  }, ['/blood/request', '/staff/blood', '/staff/blood/requests', `/staff/blood/requests/${requestId}`])
+}
+
+const requesterUpdateSchema = z.object({
+  requestId: z.string().uuid(),
+  bloodGroup: z.enum(bloodGroups),
+  quantity: z.coerce.number().int().min(1).max(8),
+  urgency: z.enum(['normal', 'urgent', 'critical']),
+  location: z.string().trim().min(2).max(180),
+  notes: z.string().trim().max(160).optional().transform((item) => item || ''),
+})
+
+export async function updateMyBloodRequestAction(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
+  const parsed = requesterUpdateSchema.safeParse({
+    requestId: value(formData, 'requestId'),
+    bloodGroup: value(formData, 'bloodGroup'),
+    quantity: value(formData, 'quantity'),
+    urgency: value(formData, 'urgency'),
+    location: value(formData, 'location'),
+    notes: value(formData, 'notes'),
+  })
+
+  if (!parsed.success) {
+    return validationState(parsed.error)
+  }
+
+  return callBloodRpc('update_my_blood_request', {
+    p_request_id: parsed.data.requestId,
+    p_blood_group: parsed.data.bloodGroup,
+    p_quantity: parsed.data.quantity,
+    p_urgency: parsed.data.urgency,
+    p_location: parsed.data.location,
+    p_notes: parsed.data.notes,
+  }, ['/blood/request'])
+}
+
+export async function updateDonorStatusAction(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
+  return callBloodRpc('update_donor_status', {
+    p_donor_id: value(formData, 'donorId'),
+    p_new_status: value(formData, 'availabilityStatus'),
+    p_reason: value(formData, 'reason'),
+  }, ['/staff/blood/donors'])
+}
 export async function submitPublicBloodDonor(_state: BloodFormState, formData: FormData): Promise<BloodFormState>{
   const parsed = publicBloodDonorSchema.safeParse({
     displayName: value(formData, 'displayName'),
@@ -227,3 +297,5 @@ export async function verifyBloodDonationAction(_state: BloodFormState, formData
     p_reason: value(formData, 'reason'),
   }, ['/staff/blood', `/staff/blood/requests/${requestId}`])
 }
+
+

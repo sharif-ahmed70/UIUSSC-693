@@ -38,12 +38,15 @@ export type StaffClubPosition = {
 export type StaffProfile = {
   id: string
   fullName: string
+  memberCategory: 'general_member' | 'panel_member' | null
   studentId: string | null
   email: string
   phone: string | null
   academicDepartment: string | null
   trimester: string | null
   bloodGroup: string | null
+  profilePhotoUrl: string | null
+  joinedAt: string | null
   accountStatus: AccountStatus
   onboardingStatus: OnboardingStatus
   primaryDepartmentId: string | null

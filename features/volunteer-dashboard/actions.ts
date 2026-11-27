@@ -14,8 +14,9 @@ function emptyToNull(value: FormDataEntryValue | null){
   return text.length > 0 ? text : null
 }
 
-function dashboardPath(eventId?: string | null, attendanceType = 'meeting'){
-  return eventId ? `/staff/volunteer/dashboard?module=attendance&attendanceType=${attendanceType}&eventId=${eventId}` : '/staff/volunteer/dashboard?module=attendance'
+function attendancePath(basePath: string | null, eventId: string, attendanceType: string){
+  const safeBase = basePath === '/staff/volunteer/attendance' ? basePath : '/staff/volunteer/dashboard?module=attendance'
+  return `${safeBase}${safeBase.includes('?') ? '&' : '?'}attendanceType=${attendanceType}&eventId=${eventId}`
 }
 
 export async function createVolunteerAttendanceEventAction(formData: FormData){
@@ -23,8 +24,9 @@ export async function createVolunteerAttendanceEventAction(formData: FormData){
   const title = emptyToNull(formData.get('title'))
   const eventDate = emptyToNull(formData.get('eventDate'))
   const attendanceType = emptyToNull(formData.get('attendanceType')) ?? 'meeting'
+  const returnPath = emptyToNull(formData.get('returnPath'))
 
-  if(!departmentId || !title){
+  if(!departmentId || !title || attendanceType !== 'meeting'){
     redirect('/staff/volunteer/dashboard?message=event-required')
   }
 
@@ -32,17 +34,21 @@ export async function createVolunteerAttendanceEventAction(formData: FormData){
   const { data, error } = await (supabase.rpc as unknown as (
     name: string,
     args: Record<string, unknown>
-  ) => Promise<{ data: Array<{ event_id: string }> | null; error: { message?: string } | null }>)('create_missing_event', {
-    name: title,
-    date: eventDate,
+  ) => Promise<{ data: Array<{ attendance_event_id: string }> | null; error: { message?: string } | null }>)('create_volunteer_attendance_event', {
+    p_department_id: departmentId,
+    p_title: title,
+    p_event_date: eventDate,
+    p_event_kind: attendanceType,
+    p_location: null,
+    p_event_id: null,
   })
 
-  if(error || !data?.[0]?.event_id){
+  if(error || !data?.[0]?.attendance_event_id){
     redirect('/staff/volunteer/dashboard?message=event-failed')
   }
 
   revalidatePath('/staff/volunteer/dashboard')
-  redirect(dashboardPath(data[0].event_id, attendanceType))
+  redirect(attendancePath(returnPath, data[0].attendance_event_id, attendanceType))
 }
 
 export async function submitVolunteerAttendanceAction(_state: VolunteerDashboardActionState, formData: FormData): Promise<VolunteerDashboardActionState>{
@@ -76,5 +82,6 @@ export async function submitVolunteerAttendanceAction(_state: VolunteerDashboard
   }
 
   revalidatePath('/staff/volunteer/dashboard')
+  revalidatePath('/staff/volunteer/attendance')
   return { status: 'success', message: `${data?.[0]?.saved_count ?? 0} attendance record(s) saved.` }
 }

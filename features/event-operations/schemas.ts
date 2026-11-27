@@ -15,6 +15,7 @@ export const createClubEventSchema = z.object({
   capacity: z.string().trim().optional(),
   volunteerRequirements: z.string().trim().optional(),
   internalSummary: z.string().trim().optional(),
+  checklistEventType: z.string().trim().max(80).optional(),
 })
 
 export const updateEventOperationSchema = z.object({

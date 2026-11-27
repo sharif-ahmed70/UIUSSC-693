@@ -3,11 +3,20 @@ import { redirect } from 'next/navigation'
 import AccessDenied from '@/components/admin/AccessDenied'
 import AdminMobileNavigation from '@/components/admin/AdminMobileNavigation'
 import AdminSidebar from '@/components/admin/AdminSidebar'
+import { resolveAuthenticatedAccount } from '@/features/account/queries/resolveAuthenticatedAccount'
+import { resolveAuthenticatedDestination } from '@/features/account/routing/resolveAuthenticatedDestination'
 import { getAdminContext } from '@/features/admin/queries/getAdminContext'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminLayout({ children }: { children: ReactNode }){
+  const account = await resolveAuthenticatedAccount()
+  const accountDestination = resolveAuthenticatedDestination(account, '/admin')
+
+  if(accountDestination !== '/admin'){
+    redirect(accountDestination)
+  }
+
   const context = await getAdminContext()
 
   if (!context.staff.userId) {

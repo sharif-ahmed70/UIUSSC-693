@@ -59,7 +59,7 @@ export default function Navbar({ unreadNotifications = 0 }: NavbarProps){
               {item.label}
             </Link>
           ))}
-          <Link href="/membership" className="ml-2 rounded-md bg-uiussc-orange px-4 py-2 text-sm font-bold text-white shadow-lg shadow-uiussc-orange/20 transition hover:bg-[#e85d00]">
+          <Link href="/register" className="ml-2 rounded-md bg-uiussc-orange px-4 py-2 text-sm font-bold text-white shadow-lg shadow-uiussc-orange/20 transition hover:bg-[#e85d00]">
             Join UIUSSC
           </Link>
           <Link href="/notifications" className="relative rounded-md border border-white/20 px-3 py-2 text-sm font-bold text-white/85 transition hover:border-uiussc-orange hover:text-white" aria-label={unreadNotifications > 0 ? `${unreadNotifications} unread notifications` : 'Notifications'}>
@@ -102,7 +102,7 @@ export default function Navbar({ unreadNotifications = 0 }: NavbarProps){
               </Link>
             ))}
             <Link
-              href="/membership"
+              href="/register"
               onClick={() => setOpen(false)}
               className="mt-2 rounded-md bg-uiussc-orange px-4 py-3 text-center text-sm font-bold text-white"
             >

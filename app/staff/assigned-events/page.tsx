@@ -5,11 +5,14 @@ import StatusBadge from '@/components/admin/StatusBadge'
 import { changeAssignmentStatusAction } from '@/features/event-operations/actions'
 import { getStaffAssignedEvents } from '@/features/event-operations/queries'
 import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
+import { hasClubPosition } from '@/lib/auth/authorization'
 import { formatDisplayDate, formatEventDate } from '@/lib/date'
 
 export default async function StaffAssignedEventsPage(){
   const [access, assignments] = await Promise.all([getStaffAccessContext(), getStaffAssignedEvents()])
-  const canUpdateAssignments = access.platformRoles.includes('super_admin') || access.platformRoles.includes('club_admin') || access.approvedMemberships.some((membership) => membership.role === 'department_head' || membership.role === 'deputy_head')
+  const canUpdateAssignments = access.platformRoles.includes('super_admin')
+    || hasClubPosition(access, ['president', 'vice-president', 'general-secretary'])
+    || access.approvedMemberships.some((membership) => membership.role === 'department_head' || membership.role === 'deputy_head')
 
   return (
     <div className="space-y-6">

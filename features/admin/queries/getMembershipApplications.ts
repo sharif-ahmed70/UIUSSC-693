@@ -10,6 +10,7 @@ export async function getMembershipApplications(params: AdminListParams){
   let query = supabase
     .from('membership_applications')
     .select('id, full_name, student_id, email, phone, department, interested_department, status, submitted_at, reviewed_at', { count: 'exact' })
+    .is('registration_type', null)
     .order('submitted_at', { ascending: false })
     .range(from, to)
 

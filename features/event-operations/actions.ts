@@ -17,7 +17,7 @@ export async function createClubEventAction(_state: AdminActionState, formData: 
   const admin = await requireAdminAction('canManageEvents')
   if ('error' in admin) return admin.error
 
-  const { error } = await admin.supabase.rpc('create_club_event', {
+  const { data, error } = await admin.supabase.rpc('create_club_event', {
     p_title: parsed.data.title,
     p_slug: parsed.data.slug,
     p_summary: parsed.data.summary,
@@ -34,7 +34,16 @@ export async function createClubEventAction(_state: AdminActionState, formData: 
   } as unknown as Database['public']['Functions']['create_club_event']['Args'])
 
   if (error) return safeActionError()
-  return successAction(['/admin/events'])
+
+  const created = (data as unknown as Array<{ event_id: string; operation_id: string }> | null)?.[0]
+  if (created && parsed.data.checklistEventType) {
+    await admin.supabase.rpc('load_event_checklist_template' as never, {
+      p_event_id: created.event_id,
+      p_event_type: parsed.data.checklistEventType,
+    } as never)
+  }
+
+  return successAction(['/admin/events', ...(created ? [`/admin/events/${created.operation_id}/checklist`] : [])])
 }
 
 export async function updateEventOperationAction(_state: AdminActionState, formData: FormData): Promise<AdminActionState>{

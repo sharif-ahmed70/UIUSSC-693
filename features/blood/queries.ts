@@ -162,7 +162,13 @@ export async function getBloodRequestDetail(id: string): Promise<BloodRequestDet
   }
 }
 
-export async function getBloodDonors(filters: { bloodGroup?: string; availability?: string; location?: string } = {}): Promise<BloodDonorProfile[]>{
+export type BloodDonorOperationsProfile = BloodDonorProfile & {
+  response_count: number
+  completed_donation_count: number
+  active_match_count: number
+}
+
+export async function getBloodDonors(filters: { bloodGroup?: string; availability?: string; location?: string } = {}): Promise<BloodDonorOperationsProfile[]>{
   const supabase = await createServerSupabaseClient()
   let query = supabase.from('blood_donor_profiles').select('*').is('archived_at', null).order('created_at', { ascending: false })
 
@@ -171,7 +177,40 @@ export async function getBloodDonors(filters: { bloodGroup?: string; availabilit
   if (filters.location) query = query.or(`district.ilike.%${filters.location}%,area.ilike.%${filters.location}%`)
 
   const { data } = await query.limit(100)
-  return (data ?? []) as BloodDonorProfile[]
+  const donors = (data ?? []) as BloodDonorProfile[]
+  const donorIds = donors.map((donor) => donor.id)
+
+  if (donorIds.length === 0) return []
+
+  const [{ data: matches }, { data: donations }] = await Promise.all([
+    supabase.from('blood_matches').select('donor_profile_id, match_status').in('donor_profile_id', donorIds),
+    supabase.from('blood_donations').select('donor_profile_id, donation_status').in('donor_profile_id', donorIds),
+  ])
+
+  const responseCounts = new Map<string, number>()
+  const activeMatchCounts = new Map<string, number>()
+  ;((matches ?? []) as Array<{ donor_profile_id: string; match_status: string }>).forEach((match) => {
+    if (['interested', 'confirmed', 'completed'].includes(match.match_status)) {
+      responseCounts.set(match.donor_profile_id, (responseCounts.get(match.donor_profile_id) ?? 0) + 1)
+    }
+    if (!['completed', 'cancelled', 'declined', 'unavailable'].includes(match.match_status)) {
+      activeMatchCounts.set(match.donor_profile_id, (activeMatchCounts.get(match.donor_profile_id) ?? 0) + 1)
+    }
+  })
+
+  const completedDonationCounts = new Map<string, number>()
+  ;((donations ?? []) as Array<{ donor_profile_id: string; donation_status: string }>).forEach((donation) => {
+    if (donation.donation_status === 'verified') {
+      completedDonationCounts.set(donation.donor_profile_id, (completedDonationCounts.get(donation.donor_profile_id) ?? 0) + 1)
+    }
+  })
+
+  return donors.map((donor) => ({
+    ...donor,
+    response_count: responseCounts.get(donor.id) ?? 0,
+    completed_donation_count: completedDonationCounts.get(donor.id) ?? 0,
+    active_match_count: activeMatchCounts.get(donor.id) ?? 0,
+  }))
 }
 
 export async function getPotentialBloodDonors(requestId: string): Promise<Array<Pick<BloodDonorProfile, 'id' | 'display_name' | 'blood_group' | 'district' | 'area' | 'availability_status' | 'verification_status' | 'self_reported_last_donation_date'>>>{
@@ -210,6 +249,71 @@ export async function getBloodExecutives(){
   return (data ?? []) as unknown as Array<{ volunteer_profile_id: string; department_role: string; volunteer_profiles: { full_name: string | null; email: string | null } | null }>
 }
 
+
+export type MyBloodRequest = {
+  blood_request_id: string
+  public_reference_code: string
+  blood_group: string
+  quantity: number
+  urgency: string
+  location: string
+  notes: string | null
+  request_status: string
+  units_fulfilled: number
+  assigned_donor_count: number
+  active_batch_count: number
+  history: Array<{ status: string; previousStatus: string | null; reason: string | null; changedAt: string }>
+  created_at: string
+  updated_at: string
+}
+
+export type SuggestedBloodDonor = {
+  donor_profile_id: string
+  display_name: string
+  blood_group: string
+  district: string | null
+  area: string | null
+  availability_status: string
+  verification_status: string
+  self_reported_last_donation_date: string | null
+  previous_response: string | null
+  previous_response_at: string | null
+}
+
+export type BloodKpiDashboard = {
+  authorized: boolean
+  totalRequests?: number
+  openRequests?: number
+  fulfilledRequests?: number
+  activeDonors?: number
+  donorResponseRate?: number
+  averageFulfillmentHours?: number
+  fulfillmentRate?: number
+  bloodGroupDemand?: Record<string, number>
+  monthlyTrends?: Array<{ month: string; requests: number; fulfilled: number }>
+  generatedAt?: string
+}
+
+export async function getMyBloodRequests(): Promise<MyBloodRequest[]>{
+  const supabase = await createServerSupabaseClient()
+  const { data } = await (supabase.rpc as unknown as (name: string) => Promise<{ data: MyBloodRequest[] | null }>)('get_my_blood_requests')
+  return data ?? []
+}
+
+export async function getSuggestedBloodDonors(requestId: string): Promise<SuggestedBloodDonor[]>{
+  const supabase = await createServerSupabaseClient()
+  const { data } = await (supabase.rpc as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: SuggestedBloodDonor[] | null }>)('get_suggested_donors', {
+    p_request_id: requestId,
+    p_limit: 20,
+  })
+  return data ?? []
+}
+
+export async function getBloodKpiDashboard(): Promise<BloodKpiDashboard>{
+  const supabase = await createServerSupabaseClient()
+  const { data } = await (supabase.rpc as unknown as (name: string) => Promise<{ data: BloodKpiDashboard | null }>)('get_blood_support_kpi_dashboard')
+  return data ?? { authorized: false }
+}
 export async function getBloodAdminReport(){
   const data = await getBloodDashboardData()
   const demand = data.requests.reduce<Record<string, number>>((groups, request) => {
@@ -333,3 +437,6 @@ function statusTimelineTitle(status: string){
 
   return titles[status] ?? status.replace(/_/g, ' ')
 }
+
+
+

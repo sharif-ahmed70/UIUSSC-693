@@ -23,13 +23,13 @@ export default async function MembershipApplicationDetailPage({ params }: PagePr
             <Info label="Email" value={application.email} />
             <Info label="Phone" value={application.phone} />
             <Info label="Academic department" value={application.department} />
-            <Info label="Trimester" value={application.trimester} />
-            <Info label="Interested department" value={application.interested_department} />
+            <Info label="Trimester" value={application.trimester ?? 'Not provided'} />
+            <Info label="Interested department" value={application.interested_department ?? 'Not provided'} />
             <Info label="Skills" value={application.skills ?? 'Not provided'} />
             <Info label="Invitation state" value={application.status === 'approved' ? 'Account invitation is not yet configured.' : 'Not ready'} />
           </dl>
           <h2 className="mt-6 font-extrabold text-uiussc-charcoal">Motivation</h2>
-          <p className="mt-2 whitespace-pre-wrap leading-7 text-slate-600">{application.motivation}</p>
+          <p className="mt-2 whitespace-pre-wrap leading-7 text-slate-600">{application.motivation ?? 'Not provided'}</p>
         </div>
         <div className="space-y-4">
           {['approved', 'rejected', 'waitlisted', 'withdrawn'].map((status) => (

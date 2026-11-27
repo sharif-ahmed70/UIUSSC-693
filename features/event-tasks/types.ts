@@ -1,7 +1,7 @@
 export type EventTaskPriority = 'low' | 'normal' | 'high' | 'urgent'
 export type EventTaskStatus = 'draft' | 'assigned' | 'in_progress' | 'blocked' | 'ready_for_review' | 'completed' | 'cancelled'
 export type EventTaskAssignmentRole = 'primary' | 'contributor'
-export type EventTaskAssigneeStatus = 'active' | 'revoked' | 'completed'
+export type EventTaskAssigneeStatus = 'pending_acceptance' | 'active' | 'revoked' | 'completed'
 export type EventTaskSubmissionStatus = 'submitted' | 'under_review' | 'revision_requested' | 'approved' | 'withdrawn' | 'superseded'
 export type EventTaskEvidenceType = 'document' | 'design' | 'spreadsheet' | 'presentation' | 'photo' | 'video' | 'folder' | 'other'
 
@@ -32,6 +32,11 @@ export type EventTaskAssignee = {
   email: string | null
   role: EventTaskAssignmentRole
   status: EventTaskAssigneeStatus
+  positionNameSnapshot: string | null
+  departmentRoleSnapshot: string | null
+  acceptedAt: string | null
+  completedAt: string | null
+  approvedAt: string | null
 }
 
 export type EventTaskHistory = {

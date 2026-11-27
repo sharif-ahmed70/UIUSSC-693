@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import LoginForm from '@/components/auth/LoginForm'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
-import { resolveStaffDestination } from '@/features/staff/routing/resolveStaffDestination'
+import { resolveAuthenticatedAccount } from '@/features/account/queries/resolveAuthenticatedAccount'
+import { resolveAuthenticatedDestination } from '@/features/account/routing/resolveAuthenticatedDestination'
 import { safeRedirectPath } from '@/lib/auth/safeRedirect'
 
 type LoginPageProps = {
@@ -12,10 +12,10 @@ type LoginPageProps = {
 export default async function LoginPage({ searchParams }: LoginPageProps){
   const params = await searchParams
   const next = safeRedirectPath(params.next, '/staff')
-  const access = await getStaffAccessContext()
+  const account = await resolveAuthenticatedAccount()
 
-  if (access.userId) {
-    redirect(resolveStaffDestination(access, next))
+  if (account.authentication.status === 'authenticated') {
+    redirect(resolveAuthenticatedDestination(account, next))
   }
 
   return (
@@ -29,16 +29,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps){
               <span className="text-sm text-slate-300">Serving Humanity, Building Community</span>
             </span>
           </Link>
-          <h1 className="mt-10 text-4xl font-extrabold leading-tight">Staff access for approved UIUSSC volunteers.</h1>
+          <h1 className="mt-10 text-4xl font-extrabold leading-tight">Secure access for the verified UIU community.</h1>
           <p className="mt-4 leading-7 text-slate-300">
-            UIUSSC staff accounts are activated after membership and department approval. Non-members can apply through the public membership form.
+            Sign in with your official UIU account. Students, club members, and approved panel members are routed to their appropriate workspace.
           </p>
         </section>
 
         <section className="rounded-md border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-uiussc-orange">Secure Login</p>
           <h2 className="mt-3 text-3xl font-extrabold text-uiussc-charcoal">Sign in</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Use the email address connected to your approved UIUSSC staff account.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Use the verified official UIU email connected to your account.</p>
           <div className="mt-6">
             <LoginForm next={next} message={params.message} />
           </div>

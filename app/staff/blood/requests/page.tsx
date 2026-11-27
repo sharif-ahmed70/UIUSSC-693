@@ -3,8 +3,6 @@ import { notFound } from 'next/navigation'
 import { bloodRequestStatuses } from '@/features/blood/constants'
 import { formatBloodPriority, formatBloodRequestStatus, priorityBadgeClass } from '@/features/blood/labels'
 import { getBloodCapabilities, getBloodRequests } from '@/features/blood/queries'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
-import { hasOperationalOversight, requireApprovedVolunteer } from '@/lib/auth/authorization'
 import { formatDisplayDate } from '@/lib/date'
 
 type BloodRequestsPageProps = {
@@ -12,14 +10,6 @@ type BloodRequestsPageProps = {
 }
 
 export default async function BloodRequestsPage({ searchParams }: BloodRequestsPageProps){
-  const access = await getStaffAccessContext()
-  requireApprovedVolunteer(access)
-  const isBloodMember = access.approvedMemberships.some((membership) => membership.department.slug === 'blood')
-
-  if (!isBloodMember && !hasOperationalOversight(access)) {
-    notFound()
-  }
-
   const params = await searchParams
   const [capabilities, requests] = await Promise.all([getBloodCapabilities(), getBloodRequests(params.status)])
 

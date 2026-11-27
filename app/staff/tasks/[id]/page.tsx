@@ -2,8 +2,10 @@ import { notFound } from 'next/navigation'
 import AdminActionForm from '@/components/admin/AdminActionForm'
 import EvidenceLinkFields from '@/components/staff/EvidenceLinkFields'
 import StatusBadge from '@/components/admin/StatusBadge'
+import TaskExecutionPanel from '@/components/event-checklists/TaskExecutionPanel'
 import { changeTaskStatusAction, reviewTaskSubmissionAction, submitTaskWorkAction, updateTaskProgressAction, withdrawTaskSubmissionAction } from '@/features/event-tasks/actions'
 import { getEventTaskDetail } from '@/features/event-tasks/queries'
+import { getCanReviewTask, getTaskUpdates } from '@/features/event-execution/queries'
 import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
 import { formatDisplayDate, formatEventDate } from '@/lib/date'
 
@@ -11,18 +13,31 @@ export default async function StaffTaskDetailPage({ params }: { params: Promise<
   const { id } = await params
   const [task, access] = await Promise.all([getEventTaskDetail(id), getStaffAccessContext()])
   if (!task) notFound()
+  const [taskUpdates, hasReviewPermission] = await Promise.all([getTaskUpdates(task.id), getCanReviewTask(task.id)])
   const profileId = access.profile?.id
   const isActiveAssignee = Boolean(profileId && task.assignees.some((assignee) => assignee.profileId === profileId && assignee.status === 'active'))
   const canSubmit = isActiveAssignee && task.progressPercent === 100 && !task.hasActionableSubmission && !['completed', 'cancelled'].includes(task.status)
-  const canReview = Boolean(profileId && profileId !== task.submissions[0]?.submittedBy && (access.platformRoles.includes('super_admin') || access.platformRoles.includes('club_admin') || access.approvedMemberships.some((membership) => membership.department.id === task.departmentId && ['department_head', 'deputy_head'].includes(membership.role))))
+  const canReview = Boolean(profileId && profileId !== task.submissions[0]?.submittedBy && hasReviewPermission)
+  const isDelayed = Boolean(task.dueAt && new Date(task.dueAt).getTime() < Date.now() && !['completed', 'cancelled'].includes(task.status))
 
   return (
     <div className="space-y-6">
       <section className="rounded-md bg-uiussc-charcoal p-6 text-white shadow-xl shadow-slate-900/10">
-        <div className="flex flex-wrap gap-2"><StatusBadge status={task.status} /><StatusBadge status={task.priority} /></div>
+        <div className="flex flex-wrap gap-2"><StatusBadge status={task.status} /><StatusBadge status={task.priority} />{isDelayed && <StatusBadge status="delayed" />}</div>
         <h1 className="mt-3 text-3xl font-extrabold">{task.title}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{task.eventTitle} · {formatEventDate(task.eventDate)} · {task.departmentName}</p>
       </section>
+
+      <TaskExecutionPanel
+        taskId={task.id}
+        status={task.status}
+        progressPercent={task.progressPercent}
+        canUpdate={isActiveAssignee}
+        canReview={canReview}
+        reviewSubmissionId={task.submissions[0]?.id ?? null}
+        reviewSubmissionStatus={task.submissions[0]?.status ?? null}
+        updates={taskUpdates}
+      />
 
       <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <article className="rounded-md border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
@@ -73,12 +88,12 @@ export default async function StaffTaskDetailPage({ params }: { params: Promise<
 
       {canSubmit && (
         <section className="rounded-md border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
-          <h2 className="text-xl font-extrabold text-uiussc-charcoal">Submit work for review</h2>
+          <h2 className="text-xl font-extrabold text-uiussc-charcoal">Complete task and submit for review</h2>
           <div className="mt-4">
             <AdminActionForm
               action={submitTaskWorkAction}
               id={task.id}
-              submitLabel="Submit work"
+              submitLabel="Complete Task & Submit"
               fields={
                 <div className="grid gap-4">
                   <label htmlFor="summary" className="grid gap-2 text-sm font-bold text-uiussc-charcoal">Summary
@@ -108,8 +123,8 @@ export default async function StaffTaskDetailPage({ params }: { params: Promise<
               {submission.reviewNote && <p className="mt-3 text-sm leading-6 text-slate-600">Feedback: {submission.reviewNote}</p>}
               {(submission.status === 'submitted' || submission.status === 'under_review') && (
                 <div className="mt-4 grid gap-3 md:grid-cols-3">
-                  {canReview && <AdminActionForm action={reviewTaskSubmissionAction} id={submission.id} submitLabel="Approve" fields={<><input type="hidden" name="decision" value="approve" /><textarea name="reviewNote" placeholder="Optional approval note" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" /></>} />}
-                  {canReview && <AdminActionForm action={reviewTaskSubmissionAction} id={submission.id} submitLabel="Request revision" fields={<><input type="hidden" name="decision" value="request_revision" /><textarea name="reviewNote" required placeholder="Revision feedback" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" /></>} />}
+                  {canReview && submission.status === 'under_review' && <AdminActionForm action={reviewTaskSubmissionAction} id={submission.id} submitLabel="Approve" fields={<><input type="hidden" name="decision" value="approve" /><textarea name="reviewNote" placeholder="Optional approval note" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" /></>} />}
+                  {canReview && submission.status === 'under_review' && <AdminActionForm action={reviewTaskSubmissionAction} id={submission.id} submitLabel="Request revision" fields={<><input type="hidden" name="decision" value="request_revision" /><textarea name="reviewNote" required placeholder="Revision feedback" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" /></>} />}
                   {(submission.submittedBy === profileId || canReview) && <AdminActionForm action={withdrawTaskSubmissionAction} id={submission.id} submitLabel="Withdraw" danger fields={<textarea name="reason" required placeholder="Withdrawal reason" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" />} />}
                 </div>
               )}

@@ -20,11 +20,18 @@ export type VolunteerAttendanceMember = {
   pictureUrl: string | null
   fullName: string
   studentId: string | null
+  academicDepartment: string | null
   memberType: 'General' | 'Panel'
   attendanceStatus: 'unmarked' | 'present' | 'absent'
   remarks: string | null
   timeSlot: string | null
+  boothAssignmentId: string | null
+  dutyTitle: string | null
+  dutyLocation: string | null
+  boothStartAt: string | null
+  boothEndAt: string | null
   updatedAt: string | null
+  version: number
   boothRecords: BoothAttendanceRecord[]
 }
 
@@ -34,7 +41,7 @@ export type BoothAttendanceRecord = {
   timeslot: string
   startsAt: string | null
   endsAt: string | null
-  status: 'present' | 'absent'
+  status: 'unmarked' | 'present' | 'absent'
   remarks: string | null
   recordedAt: string
 }
@@ -100,10 +107,19 @@ export type VolunteerDashboardData = {
     name: string
     slug: string
   }
+  canCreateAttendanceEvent: boolean
   canManageAttendance: boolean
+  canCorrectAttendance: boolean
   events: VolunteerDashboardEvent[]
   selectedEvent: VolunteerDashboardEvent | null
   members: VolunteerAttendanceMember[]
+  rosterTotal: number
+  rosterPage: number
+  rosterPageSize: number
+  rosterSearch: string
+  rosterMemberType: string
+  rosterDepartment: string
+  rosterAvailable: boolean
   metrics: VolunteerMetrics
   tasks: VolunteerDashboardTask[]
   committeeMembers: CommitteeMemberOverview[]

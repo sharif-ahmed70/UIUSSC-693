@@ -26,6 +26,7 @@ export default async function AdminDashboardPage(){
 
       <section className="mt-6 grid gap-4 md:grid-cols-2">
         {context.permissions.canReviewMembershipApplications && <QuickLink href="/admin/membership-applications" label="Review membership applications" />}
+        {context.permissions.canReviewPanelApprovals && <QuickLink href="/admin/panel-approvals" label="Review Panel Member requests" />}
         {context.permissions.canManageVolunteers && <QuickLink href="/admin/volunteers" label="Review volunteer profiles" />}
         {context.permissions.canManageVolunteers && <QuickLink href="/admin/department-memberships" label="Manage department requests" />}
         {context.permissions.canManageVolunteers && <QuickLink href="/admin/club-positions" label="Manage club positions" />}

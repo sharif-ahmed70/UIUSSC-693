@@ -51,7 +51,8 @@ export default async function AdminEventTaskDetailPage({ params }: { params: Pro
               <div key={assignee.id} className="rounded-md border border-slate-200 p-4">
                 <div className="flex flex-wrap justify-between gap-2"><h3 className="font-extrabold text-uiussc-charcoal">{assignee.fullName}</h3><StatusBadge status={assignee.status} /></div>
                 <p className="mt-1 text-sm text-slate-600">{maskEmail(assignee.email)} · {assignee.role}</p>
-                {assignee.status === 'active' && <div className="mt-3"><AdminActionForm action={revokeTaskMemberAction} id={assignee.id} submitLabel="Revoke assignment" danger fields={<textarea name="reason" required placeholder="Revocation reason" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" />} /></div>}
+                <p className="mt-1 text-xs text-slate-500">{assignee.positionNameSnapshot ?? 'No position snapshot'} · {(assignee.departmentRoleSnapshot ?? 'member').replaceAll('_', ' ')}</p>
+                {['active', 'pending_acceptance'].includes(assignee.status) && <div className="mt-3"><AdminActionForm action={revokeTaskMemberAction} id={assignee.id} submitLabel="Revoke assignment" danger fields={<textarea name="reason" required placeholder="Revocation reason" className="min-h-16 rounded-md border border-slate-200 p-3 text-sm" />} /></div>}
               </div>
             ))}
           </div>

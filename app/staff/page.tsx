@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getDepartmentDestination } from '@/features/departments/getDepartmentDestination'
-import { getStaffAccessContext } from '@/features/staff/queries/getStaffAccessContext'
+import { getAdminContext } from '@/features/admin/queries/getAdminContext'
 import { resolveStaffDestination } from '@/features/staff/routing/resolveStaffDestination'
 import { formatPlatformRole } from '@/lib/formatters'
 
 export default async function StaffDashboardPage(){
-  const access = await getStaffAccessContext()
+  const adminContext = await getAdminContext()
+  const access = adminContext.staff
   const destination = resolveStaffDestination(access, '/staff')
 
   if (destination !== '/staff') {
@@ -23,10 +24,10 @@ export default async function StaffDashboardPage(){
         </p>
       </section>
 
-      {(access.platformRoles.includes('club_admin') || access.platformRoles.includes('super_admin')) && (
+      {adminContext.isAdmin && (
         <section className="rounded-md border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
           <h2 className="font-extrabold">Administration access available</h2>
-          <p className="mt-2 text-sm leading-6">Your {access.platformRoles.map(formatPlatformRole).join(', ')} role gives you access to volunteer verification, Core Panel management, department administration, platform roles, and audit review.</p>
+          <p className="mt-2 text-sm leading-6">Your current position, department membership, or Super Admin role provides access to the administration tools authorized for you.</p>
           <Link href="/admin" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-md bg-uiussc-charcoal px-4 py-2 text-sm font-extrabold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-uiussc-orange/20">
             Open Admin Dashboard
           </Link>

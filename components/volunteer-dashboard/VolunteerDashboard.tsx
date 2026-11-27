@@ -19,7 +19,7 @@ export default function VolunteerDashboard({
   activeModule: VolunteerDashboardModule
   attendanceType: 'meeting' | 'booth'
 }){
-  const selectedEventId = data.selectedEvent?.eventId ?? null
+  const selectedEventId = data.selectedEvent?.attendanceEventId ?? null
   const counts = {
     attendance: data.members.filter((member) => member.attendanceStatus === 'unmarked').length,
     tasks: data.tasks.filter((task) => !['completed', 'cancelled'].includes(task.status)).length,
@@ -39,11 +39,24 @@ export default function VolunteerDashboard({
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Attendance, tasks, participation, committee context, blood assignments, and alerts in one department workspace.</p>
         </section>
 
-        <EventSelector departmentId={data.department.id} events={data.events} selectedEvent={data.selectedEvent} module={activeModule} attendanceType={attendanceType} />
-        {activeModule === 'attendance' && <AttendanceTypeToggle attendanceType={attendanceType} eventId={selectedEventId} />}
+        <EventSelector departmentId={data.department.id} events={data.events} selectedEvent={data.selectedEvent} module={activeModule} attendanceType={attendanceType} canCreate={data.canCreateAttendanceEvent} />
+        {activeModule === 'attendance' && <AttendanceTypeToggle attendanceType={attendanceType} />}
         <MetricsCards metrics={data.metrics} />
 
-        {activeModule === 'attendance' && <AttendanceTable attendanceEventId={selectedEventId} attendanceType={attendanceType} members={data.members} canManage={data.canManageAttendance} highlightMemberId={data.metrics.mostActiveMemberId ?? data.metrics.mostIrregularMemberId} />}
+        {activeModule === 'attendance' && <AttendanceTable
+          attendanceEventId={selectedEventId}
+          attendanceType={attendanceType}
+          members={data.members}
+          canManage={data.canManageAttendance}
+          canCorrect={data.canCorrectAttendance}
+          highlightMemberId={data.metrics.mostActiveMemberId ?? data.metrics.mostIrregularMemberId}
+          totalCount={data.rosterTotal}
+          page={data.rosterPage}
+          pageSize={data.rosterPageSize}
+          search={data.rosterSearch}
+          memberType={data.rosterMemberType}
+          department={data.rosterDepartment}
+        />}
         {activeModule === 'tasks' && <TaskSnapshot tasks={data.tasks} />}
         {activeModule === 'events' && <EventPreview events={data.events} />}
         {activeModule === 'committee' && <CommitteeOverview members={data.committeeMembers} />}

@@ -12,17 +12,23 @@ import type {
   StaffMembership,
 } from '@/features/staff/types'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import type { User } from '@supabase/supabase-js'
+
+type ServerSupabaseClient = Awaited<ReturnType<typeof createServerSupabaseClient>>
 
 type ProfileRow = {
   id: string
   auth_user_id: string
   full_name: string
+  member_category: string | null
   student_id: string | null
   email: string
   phone: string | null
   academic_department: string | null
   trimester: string | null
   blood_group: string | null
+  profile_photo_path: string | null
+  joined_at: string | null
   account_status: string
   onboarding_status: string
   primary_department_id: string | null
@@ -95,18 +101,24 @@ function toMembership(row: MembershipRow, department: DepartmentRow): StaffMembe
   }
 }
 
-export async function getStaffAccessContext(): Promise<StaffAccessContext> {
-  const supabase = await createServerSupabaseClient()
-  const { data: userData, error: userError } = await supabase.auth.getUser()
+export async function getStaffAccessContext(options?: {
+  supabase?: ServerSupabaseClient
+  user?: User | null
+}): Promise<StaffAccessContext> {
+  const supabase = options?.supabase ?? await createServerSupabaseClient()
+  let user = options?.user
 
-  if (userError || !userData.user) {
-    return emptyContext()
+  if (user === undefined) {
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    user = userError ? null : userData.user
   }
 
-  const user = userData.user
+  if (!user) {
+    return emptyContext()
+  }
   const { data: profile } = await supabase
     .from('volunteer_profiles')
-    .select('id, auth_user_id, full_name, student_id, email, phone, academic_department, trimester, blood_group, account_status, onboarding_status, primary_department_id')
+    .select('id, auth_user_id, full_name, member_category, student_id, email, phone, academic_department, trimester, blood_group, profile_photo_path, joined_at, account_status, onboarding_status, primary_department_id')
     .eq('auth_user_id', user.id)
     .maybeSingle<ProfileRow>()
 
@@ -203,7 +215,7 @@ export async function getStaffAccessContext(): Promise<StaffAccessContext> {
     profile.onboarding_status === 'rejected'
   ) {
     recommendedDestination = '/staff/access-status'
-  } else if (platformRoles.includes('club_admin') || platformRoles.includes('super_admin')) {
+  } else if (platformRoles.includes('super_admin') || safeClubPositions.length > 0) {
     recommendedDestination = '/staff'
   } else if (profile.account_status === 'approved' && profile.onboarding_status === 'approved' && approvedMemberships.length === 1) {
     recommendedDestination = getDepartmentDestination(approvedMemberships[0].department.slug)
@@ -219,12 +231,17 @@ export async function getStaffAccessContext(): Promise<StaffAccessContext> {
     profile: {
       id: profile.id,
       fullName: profile.full_name,
+      memberCategory: profile.member_category === 'general_member' || profile.member_category === 'panel_member'
+        ? profile.member_category
+        : null,
       studentId: profile.student_id,
       email: profile.email,
       phone: profile.phone,
       academicDepartment: profile.academic_department,
       trimester: profile.trimester,
       bloodGroup: profile.blood_group,
+      profilePhotoUrl: profile.profile_photo_path,
+      joinedAt: profile.joined_at,
       accountStatus: profile.account_status as AccountStatus,
       onboardingStatus: profile.onboarding_status as OnboardingStatus,
       primaryDepartmentId: profile.primary_department_id,

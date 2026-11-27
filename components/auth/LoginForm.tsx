@@ -19,6 +19,7 @@ export default function LoginForm({ next, message }: LoginFormProps){
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next ?? ''} />
       {message === 'password-updated' && <AuthStatusMessage type="success" message="Your password has been updated. Please sign in again." />}
+      {message === 'official-email-required' && <AuthStatusMessage type="error" message="Use a verified official UIU email account to sign in." />}
       <AuthStatusMessage type="error" message={state.status === 'error' ? state.message : undefined} />
 
       <div className="space-y-2">
@@ -63,8 +64,8 @@ export default function LoginForm({ next, message }: LoginFormProps){
         <Link href="/forgot-password" className="font-bold text-uiussc-navy underline-offset-4 transition hover:text-uiussc-orange hover:underline">
           Forgot password?
         </Link>
-        <Link href="/membership" className="font-bold text-uiussc-navy underline-offset-4 transition hover:text-uiussc-orange hover:underline">
-          Apply for membership
+        <Link href="/register" className="font-bold text-uiussc-navy underline-offset-4 transition hover:text-uiussc-orange hover:underline">
+          Create UIU account
         </Link>
       </div>
 
