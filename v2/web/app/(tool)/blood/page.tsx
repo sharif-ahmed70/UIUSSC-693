@@ -8,6 +8,8 @@ import { TeamHours } from '@/components/TeamHours'
 import { getSettings } from '@/lib/content'
 import { signOut } from '../login/actions'
 import { VerifyForm } from './VerifyForm'
+import { BloodClosed } from './BloodClosed'
+import { bloodServiceOpen } from '@/lib/blood/service'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +23,15 @@ const steps = [
 export default async function BloodHome() {
   const supabase = await supabaseServer()
   const { data: { user } } = await supabase.auth.getUser()
+
+  if (!(await bloodServiceOpen())) {
+    // A request opened before the switch was turned off can still be finished.
+    if (user) {
+      const last = await rpc<Snapshot | null>('get_my_request', { p_request_id: null })
+      if (last.ok && last.data?.request.status === 'open') redirect('/blood/request')
+    }
+    return <BloodClosed />
+  }
 
   if (!user) {
     return (
@@ -76,7 +87,7 @@ export default async function BloodHome() {
           </p>
           {site.contact_phone && (
             <a href={`tel:${site.contact_phone.replace(/[^0-9+]/g, '')}`}
-              className="grid min-h-12 place-items-center rounded-lg border border-line font-semibold tabular">
+              className="flex min-h-12 flex-wrap items-center justify-center gap-x-1.5 rounded-lg border border-line px-4 font-semibold tabular">
               ক্লাবে কল করুন: {site.contact_phone}
             </a>
           )}

@@ -2,7 +2,8 @@
 -- All donor numbers start with +88010, a range not issued to Bangladeshi mobile operators
 -- (verify against the BTRC numbering plan before the team test).
 
-update private.settings set value = 'true' where key in ('use_fictional_donors', 'allow_test_phone_prefix');
+update private.settings set value = 'true'
+where key in ('use_fictional_donors', 'allow_test_phone_prefix', 'blood_self_service_open');
 
 -- Student email domains come from migration 20261127000005 (real UIU program subdomains).
 

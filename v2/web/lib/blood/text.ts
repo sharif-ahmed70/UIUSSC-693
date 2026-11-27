@@ -57,6 +57,7 @@ export const revealStatusBn: Record<string, string> = {
 // Database error codes shown as instructions.
 export const errorBn: Record<string, string> = {
   AUTH_REQUIRED: 'আবার লগইন করুন।',
+  SERVICE_CLOSED: 'অনলাইনে নিজে ডোনার খোঁজার সেবা এখন বন্ধ। ব্লাড টিমকে সরাসরি জানান।',
   NOT_VERIFIED: 'আগে একবার UIU শিক্ষার্থী হিসেবে যাচাই করুন।',
   UIU_STUDENT_EMAIL_REQUIRED: 'UIU শিক্ষার্থীর ইমেইল দিয়ে লগইন করলে তবেই যাচাই হয়। অন্য উপায়ে যাচাই করতে ব্লাড টিমের সঙ্গে যোগাযোগ করুন।',
   INVALID_PHONE: 'ফোন নম্বরটি ঠিক নেই। ০১ দিয়ে শুরু ১১ অঙ্কের নম্বর দিন।',

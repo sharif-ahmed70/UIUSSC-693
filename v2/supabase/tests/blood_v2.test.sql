@@ -90,7 +90,7 @@ grant execute on all functions in schema tests to anon, authenticated;
 -- Fixture: clean fictional pool, users, donors
 -- ---------------------------------------------------------------------------
 update private.settings set value = 'true'
-where key in ('allow_fake_clock', 'use_fictional_donors', 'allow_test_phone_prefix');
+where key in ('allow_fake_clock', 'use_fictional_donors', 'allow_test_phone_prefix', 'blood_self_service_open');
 delete from private.donors;
 select tests.at('2026-12-01 09:00:00+06');
 
@@ -482,6 +482,31 @@ select tests.as_user('a0000000-0000-4000-8000-00000000000d');
 select is(public.my_status() ->> 'student_email', 'false', 'my_status tells a Gmail sign-in it is not a student email');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
 select is(public.my_status() ->> 'student_email', 'true', 'my_status accepts a UIU program email');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Self-service switch
+-- ---------------------------------------------------------------------------
+update private.settings set value = 'false' where key = 'blood_self_service_open';
+set local role anon;
+select is(public.blood_service_open(), false, 'Anyone can see that self-service is closed');
+reset role;
+set local role authenticated;
+select tests.as_user('a0000000-0000-4000-8000-000000000011');
+select throws_ok($$ select public.verify_student_by_email('Test Person', '0112620099', '01000000999') $$,
+  '42501', 'SERVICE_CLOSED', 'Closed: no new verification');
+select tests.as_user('a0000000-0000-4000-8000-00000000000a');
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-02 16:00+06') $$,
+  '42501', 'SERVICE_CLOSED', 'Closed: no new request');
+select throws_ok($$ select public.reveal_donor_contact(gen_random_uuid(), gen_random_uuid()) $$,
+  '42501', 'SERVICE_CLOSED', 'Closed: no number is revealed');
+reset role;
+select is((select count(*)::integer from information_schema.routine_privileges
+  where routine_schema = 'private' and routine_name like '%\_impl' and grantee in ('anon', 'authenticated', 'PUBLIC')), 0,
+  'The real functions behind the switch are not callable from the API');
+update private.settings set value = 'true' where key = 'blood_self_service_open';
+set local role anon;
+select is(public.blood_service_open(), true, 'Open again after one update');
 reset role;
 
 select * from finish();
