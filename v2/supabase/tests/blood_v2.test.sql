@@ -94,17 +94,17 @@ where key in ('allow_fake_clock', 'use_fictional_donors', 'allow_test_phone_pref
 delete from private.donors;
 select tests.at('2026-12-01 09:00:00+06');
 
-select tests.add_user('a0000000-0000-4000-8000-00000000000a', 'a@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-00000000000b', 'b@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-00000000000c', 'c@student.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-00000000000a', 'a@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-00000000000b', 'b@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-00000000000c', 'c@bscse.uiu.ac.bd');
 select tests.add_user('a0000000-0000-4000-8000-00000000000d', 'd@gmail.com');
-select tests.add_user('a0000000-0000-4000-8000-00000000000e', 'coordinator@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-00000000000f', 'm@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-000000000010', 'n@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-000000000011', 'p@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-000000000021', 'r1@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-000000000022', 'r2@student.uiu.ac.bd');
-select tests.add_user('a0000000-0000-4000-8000-000000000023', 'r3@student.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-00000000000e', 'coordinator@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-00000000000f', 'm@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000010', 'n@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000011', 'p@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000021', 'r1@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000022', 'r2@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000023', 'r3@bscse.uiu.ac.bd');
 insert into private.user_roles (user_id, role) values ('a0000000-0000-4000-8000-00000000000e', 'blood_coordinator');
 
 -- Scenario donors: four eligible B+ in Mirpur, ordered by when their number was last shared.
@@ -463,6 +463,26 @@ select is(private.add_donor('Again', 'B+', '01000000101', null, array['mirpur'],
   'A withdrawn number cannot be re-imported');
 select ok((select note from private.review_items where kind = 'abuse_report' limit 1) !~ '[0-9]{10}',
   'Numbers in a misuse report are removed');
+
+-- ---------------------------------------------------------------------------
+-- UIU student email domains (fictional local parts)
+-- ---------------------------------------------------------------------------
+select ok(bool_and(private.is_student_email('test2620001@' || d)), 'All 11 UIU program subdomains are accepted')
+from unnest(array['bscse.uiu.ac.bd', 'bba.uiu.ac.bd', 'bba-ais.uiu.ac.bd', 'bseee.uiu.ac.bd', 'bsce.uiu.ac.bd',
+  'bsds.uiu.ac.bd', 'bsbge.uiu.ac.bd', 'bpharm.uiu.ac.bd', 'bseco.uiu.ac.bd', 'bsseds.uiu.ac.bd', 'baeng.uiu.ac.bd']) d;
+select ok(private.is_student_email('  Test2620001@BSCSE.UIU.AC.BD  '), 'Case and outer spaces do not matter');
+select ok(not bool_or(private.is_student_email(e)), 'Gmail, staff and mistyped domains are not student emails')
+from unnest(array['test2620001@gmail.com', 'staff@uiu.ac.bd', 'test2620001@uiu.ac.bd', 'test2620001@bscse.uiu.edu.bd',
+  'test2620001@bscse.uiu.ac', 'test2620001@gmail.uiu.ac.bd', 'test2620001@x.bscse.uiu.ac.bd', '@bscse.uiu.ac.bd',
+  'test2620001bscse.uiu.ac.bd', 'test2620001@bscse.uiu.ac.bd@gmail.com']) e;
+select is((select count(*)::integer from private.student_email_domains where domain = 'student.uiu.ac.bd'), 0,
+  'The old placeholder domain is gone');
+set local role authenticated;
+select tests.as_user('a0000000-0000-4000-8000-00000000000d');
+select is(public.my_status() ->> 'student_email', 'false', 'my_status tells a Gmail sign-in it is not a student email');
+select tests.as_user('a0000000-0000-4000-8000-00000000000a');
+select is(public.my_status() ->> 'student_email', 'true', 'my_status accepts a UIU program email');
+reset role;
 
 select * from finish();
 rollback;

@@ -44,7 +44,7 @@ npm run dev                    # http://localhost:3100
 
 ```sql
 insert into private.user_roles (user_id, role)
-select id, 'content_editor' from auth.users where email = 'name@student.uiu.ac.bd';
+select id, 'content_editor' from auth.users where email = 'name@bscse.uiu.ac.bd';
 -- ব্লাড টিমের জন্য role হবে 'blood_coordinator'
 ```
 

@@ -5,8 +5,8 @@ set local search_path = public, extensions;
 select * from no_plan();
 
 insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-000000000000', 'e0000000-0000-4000-8000-0000000000e1', 'authenticated', 'authenticated', 'editor@student.uiu.ac.bd', now(), now(), now(), '{}', '{}'),
-  ('00000000-0000-0000-0000-000000000000', 'e0000000-0000-4000-8000-0000000000e2', 'authenticated', 'authenticated', 'student@student.uiu.ac.bd', now(), now(), now(), '{}', '{}');
+  ('00000000-0000-0000-0000-000000000000', 'e0000000-0000-4000-8000-0000000000e1', 'authenticated', 'authenticated', 'editor@bscse.uiu.ac.bd', now(), now(), now(), '{}', '{}'),
+  ('00000000-0000-0000-0000-000000000000', 'e0000000-0000-4000-8000-0000000000e2', 'authenticated', 'authenticated', 'student@bscse.uiu.ac.bd', now(), now(), now(), '{}', '{}');
 insert into private.user_roles (user_id, role) values ('e0000000-0000-4000-8000-0000000000e1', 'content_editor');
 
 insert into public.campaigns (slug, title, summary, starts_on, ends_on, location, is_published)

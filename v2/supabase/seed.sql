@@ -4,9 +4,7 @@
 
 update private.settings set value = 'true' where key in ('use_fictional_donors', 'allow_test_phone_prefix');
 
-insert into private.student_email_domains (domain, include_subdomains) values
-  ('student.uiu.ac.bd', false)
-on conflict do nothing;
+-- Student email domains come from migration 20261127000005 (real UIU program subdomains).
 
 insert into private.trimesters (id, starts_on, ends_on) values
   ('2026-fall', '2026-09-01', '2026-12-31'),

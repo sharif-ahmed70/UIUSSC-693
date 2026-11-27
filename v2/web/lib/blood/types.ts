@@ -50,6 +50,7 @@ export type RevealResult =
 
 export type MyStatus = {
   signed_in: boolean
+  student_email: boolean
   verified: boolean
   valid_until: string | null
   suspended: boolean

@@ -13,11 +13,13 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="next" value={next} />
+      {state.checked && <input type="hidden" name="checked" value={state.checked} />}
       {state.step === 'email' ? (
-        <Field label="UIU ইমেইল" hint="যেমন: name@student.uiu.ac.bd। পাসওয়ার্ড লাগবে না।">
+        <Field label="UIU ইমেইল" hint="যেমন: name2620001@bscse.uiu.ac.bd বা @bba.uiu.ac.bd। পাসওয়ার্ড লাগবে না।">
           <input
-            id="email" name="email" type="email" inputMode="email" autoComplete="email" required
-            defaultValue={state.email} className={inputClass} placeholder="name@student.uiu.ac.bd"
+            id="email" name="email" type="text" inputMode="email" autoComplete="email" autoCapitalize="none"
+            spellCheck={false} required
+            key={state.email} defaultValue={state.email} className={inputClass} placeholder="name2620001@bscse.uiu.ac.bd"
           />
         </Field>
       ) : (

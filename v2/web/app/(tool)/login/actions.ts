@@ -2,14 +2,24 @@
 
 import { redirect } from 'next/navigation'
 import { supabaseServer } from '@/lib/supabase/server'
+import { cleanEmail, suggestEmail } from '@/lib/email'
 
-export type LoginState = { step: 'email' | 'code'; email: string; error?: string; info?: string }
+export type LoginState = {
+  step: 'email' | 'code'; email: string; error?: string; info?: string
+  checked?: string // the address we questioned; typing it again sends the code anyway
+}
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 
 export async function sendCode(_prev: LoginState, form: FormData): Promise<LoginState> {
-  const email = String(form.get('email') ?? '').trim().toLowerCase()
-  if (!emailOk(email)) return { step: 'email', email, error: 'ইমেইল ঠিকানাটি ঠিক নেই।' }
+  const email = cleanEmail(String(form.get('email') ?? ''))
+  if (!emailOk(email)) return { step: 'email', email, error: 'ইমেইল ঠিকানাটি ঠিক নেই। @ চিহ্নসহ পুরো ঠিকানা লিখুন।' }
+  // A likely typo: offer the fix once. Sending the same address again means "I meant it".
+  const suggestion = suggestEmail(email)
+  if (suggestion && String(form.get('checked') ?? '') !== email) {
+    return { step: 'email', email: suggestion, checked: email,
+      error: `ঠিকানাটা কি ${suggestion}? ঠিক থাকলে আবার "কোড পাঠান" চাপুন। আগেরটাই ঠিক হলে সেটা আবার লিখুন।` }
+  }
   const supabase = await supabaseServer()
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
   if (error) {
@@ -29,8 +39,9 @@ export async function verifyCode(prev: LoginState, form: FormData): Promise<Logi
   redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/blood')
 }
 
-export async function signOut() {
+export async function signOut(form?: FormData) {
   const supabase = await supabaseServer()
   await supabase.auth.signOut()
-  redirect('/login')
+  const next = String(form?.get('next') ?? '')
+  redirect(next.startsWith('/') && !next.startsWith('//') ? `/login?next=${encodeURIComponent(next)}` : '/login')
 }

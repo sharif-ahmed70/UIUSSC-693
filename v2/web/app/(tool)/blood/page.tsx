@@ -5,6 +5,7 @@ import type { MyStatus, Snapshot } from '@/lib/blood/types'
 import { Notice } from '@/components/ui'
 import { bn } from '@/lib/blood/text'
 import { TeamHours } from '@/components/TeamHours'
+import { getSettings } from '@/lib/content'
 import { signOut } from '../login/actions'
 import { VerifyForm } from './VerifyForm'
 
@@ -51,6 +52,43 @@ export default async function BloodHome() {
 
   if (me?.suspended) {
     return <Notice tone="blood">আপনার অ্যাকাউন্ট এখন স্থগিত আছে। প্রশ্ন থাকলে ক্লাবের ব্লাড টিমের সঙ্গে যোগাযোগ করুন।</Notice>
+  }
+
+  if (!me?.verified && me?.student_email === false) {
+    const site = await getSettings()
+    return (
+      <section className="grid gap-5">
+        <h1 className="text-2xl font-bold">UIU ইমেইল দিয়ে লগইন করুন</h1>
+        <div className="grid gap-3 rounded-xl bg-sheet p-5 text-[15px]">
+          <p>
+            আপনি লগইন করেছেন <span className="break-all text-ink">{user.email}</span> দিয়ে। নিজে ডোনার খুঁজতে
+            বিভাগের UIU ইমেইল লাগবে, যেমন <span className="whitespace-nowrap">…@bscse.uiu.ac.bd</span>,{' '}
+            <span className="whitespace-nowrap">…@bba.uiu.ac.bd</span> বা <span className="whitespace-nowrap">…@bseee.uiu.ac.bd</span>।
+          </p>
+          <form action={signOut}>
+            <input type="hidden" name="next" value="/blood" />
+            <button type="submit" className="min-h-12 w-full rounded-lg bg-blood font-semibold text-white">
+              লগআউট করে UIU ইমেইল দিন
+            </button>
+          </form>
+          <p className="text-muted">
+            UIU ইমেইল কাজ না করলে বা এখনই রক্ত দরকার হলে ব্লাড টিমকে সরাসরি জানান। আইডি কার্ড দেখে টিম যাচাই করে দিতে পারে।
+          </p>
+          {site.contact_phone && (
+            <a href={`tel:${site.contact_phone.replace(/[^0-9+]/g, '')}`}
+              className="grid min-h-12 place-items-center rounded-lg border border-line font-semibold tabular">
+              ক্লাবে কল করুন: {site.contact_phone}
+            </a>
+          )}
+          {site.contact_email && (
+            <a href={`mailto:${site.contact_email}`} className="break-all text-ink underline underline-offset-4">
+              ইমেইল: {site.contact_email}
+            </a>
+          )}
+        </div>
+        <TeamHours always />
+      </section>
+    )
   }
 
   if (!me?.verified) {
