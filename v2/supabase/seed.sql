@@ -67,3 +67,54 @@ select private.add_donor(
   'fictional_seed'
 )
 from generate_series(1, 40) i;
+
+-- ---------------------------------------------------------------------------
+-- Example public content (local only; replace with real club content)
+-- ---------------------------------------------------------------------------
+insert into public.site_settings (key, value) values
+  ('tagline', 'UIU-র শিক্ষার্থীরা মিলে শীতবস্ত্র, রক্তদান আর জরুরি সহায়তায় কাজ করি।'),
+  ('about', 'UIU Social Services Club (UIUSSC) ইউনাইটেড ইন্টারন্যাশনাল ইউনিভার্সিটির শিক্ষার্থীদের একটি স্বেচ্ছাসেবী ক্লাব। আমরা শীতবস্ত্র বিতরণ, রক্তদান সহায়তা আর বিভিন্ন সামাজিক ক্যাম্পেইন করি। (উদাহরণ লেখা, ক্লাব নিজের ভাষায় বদলাবে।)'),
+  ('contact_email', 'uiussc@example.com'),
+  ('office', 'UIU ক্যাম্পাস (উদাহরণ)'),
+  ('facebook_url', 'https://www.facebook.com/')
+on conflict (key) do nothing;
+
+insert into public.campaigns (slug, title, summary, starts_on, ends_on, location, ways, is_published)
+values (
+  'winter-clothes-2026',
+  'Winter Clothes Distribution 2026',
+  'শীতে কষ্টে থাকা মানুষের জন্য গরম কাপড় আর কম্বল সংগ্রহ করে বিতরণ করা হবে। (উদাহরণ)',
+  current_date - 7, current_date + 18,
+  'UIU ক্যাম্পাস, ক্লাব বুথ (উদাহরণ)',
+  '[{"title":"কাপড় বা কম্বল দিন","detail":"পরিষ্কার, ব্যবহারযোগ্য গরম কাপড় বুথে জমা দিন। সকাল ১০টা থেকে বিকেল ৪টা।","link":""},
+    {"title":"ভলান্টিয়ার হোন","detail":"বাছাই আর বিতরণের দিনে হাত লাগান।","link":"https://forms.gle/example"}]'::jsonb,
+  true
+);
+
+insert into public.campaigns (slug, title, summary, starts_on, ends_on, location, ways, completed_at, results, thanks_note, is_published)
+values (
+  'blood-camp-2026-spring',
+  'ক্যাম্পাস রক্তদান ক্যাম্প (উদাহরণ)',
+  'একটি ব্লাড ব্যাংকের সঙ্গে মিলে ক্যাম্পাসে একদিনের রক্তদান ক্যাম্প। (উদাহরণ)',
+  current_date - 200, current_date - 200,
+  'UIU ক্যাম্পাস (উদাহরণ)',
+  '[]'::jsonb, now() - interval '199 days',
+  '[{"value":"৮৫","label":"ব্যাগ রক্ত"},{"value":"৩০","label":"ভলান্টিয়ার"}]'::jsonb,
+  'যাঁরা রক্ত দিয়েছেন আর সাহায্য করেছেন, সবাইকে ধন্যবাদ। (উদাহরণ)',
+  true
+);
+
+insert into public.updates (slug, title, body, kind, is_pinned, campaign_id, is_published)
+select 'winter-week-one', 'প্রথম সপ্তাহে কাপড় জমা পড়েছে',
+  'প্রথম সপ্তাহে বুথে অনেক কাপড় জমা পড়েছে। জমা চলবে ক্যাম্পেইনের শেষ দিন পর্যন্ত। (উদাহরণ)',
+  'news', false, id, true
+from public.campaigns where slug = 'winter-clothes-2026';
+
+insert into public.updates (slug, title, body, kind, is_pinned, is_published) values
+  ('volunteer-meeting', 'ভলান্টিয়ার মিটিং বৃহস্পতিবার',
+   'বৃহস্পতিবার দুপুর ১টায় ক্লাব রুমে সব ভলান্টিয়ারের মিটিং। (উদাহরণ)', 'notice', true, true);
+
+insert into public.committee_members (year, name, position, sort) values
+  (2026, 'উদাহরণ সদস্য ১', 'সভাপতি', 1),
+  (2026, 'উদাহরণ সদস্য ২', 'সাধারণ সম্পাদক', 2),
+  (2026, 'উদাহরণ সদস্য ৩', 'ব্লাড কো-অর্ডিনেটর', 3);

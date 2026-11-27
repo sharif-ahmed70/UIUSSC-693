@@ -29,6 +29,8 @@ npm run dev                    # http://localhost:3100
 
 | পাতা | কে ব্যবহার করবেন |
 | --- | --- |
+| `/`, `/about`, `/campaigns`, `/campaigns/[slug]`, `/updates`, `/gallery`, `/join` | সবাই: পাবলিক সাইট (৫টি মেনু আর হেডারে "রক্ত চাই") |
+| `/edit`, `/edit/campaign/[id]`, `/edit/update/[id]`, `/edit/site` | কনটেন্ট সম্পাদক: ক্যাম্পেইন, আপডেট, ছবি, ক্যাম্পেইন শেষ করা, কমিটি, সাইটের তথ্য |
 | `/blood` | শিক্ষার্থী: শুরু, লগইন, একবার যাচাই |
 | `/blood/new` | শিক্ষার্থী: ৬টি তথ্যে রিকোয়েস্ট |
 | `/blood/request` | শিক্ষার্থী: কার্ড, একটি করে নম্বর, ফলাফল, সাহায্য চাই |
@@ -37,6 +39,16 @@ npm run dev                    # http://localhost:3100
 
 লগইন হয় ইমেইলে আসা ৬ সংখ্যার কোড দিয়ে। আসল প্রজেক্টে Auth > Email Templates > Magic Link-এ
 `supabase/templates/magic_link.html`-এর লেখাটা বসাতে হবে, নইলে ইমেইলে কোড যাবে না।
+
+কাউকে সম্পাদক বা কো-অর্ডিনেটর বানাতে (Supabase SQL editor-এ, ইমেইল বদলে):
+
+```sql
+insert into private.user_roles (user_id, role)
+select id, 'content_editor' from auth.users where email = 'name@student.uiu.ac.bd';
+-- ব্লাড টিমের জন্য role হবে 'blood_coordinator'
+```
+
+ক্যাম্পেইনের ছবি ফোনেই ১৬০০ পিক্সেলের WebP-তে ছোট হয়ে `media` বাকেটে যায়। এই বাকেট পাবলিক, কিন্তু শুধু সম্পাদক সেখানে লিখতে পারেন।
 
 ডোনারের নম্বর শুধু সার্ভার থেকে, খোলার মুহূর্তে আসে। সেটা পাতার মেমরিতেই থাকে, ব্রাউজারে কোথাও সেভ হয় না।
 

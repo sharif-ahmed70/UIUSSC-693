@@ -16,8 +16,14 @@
   --color-go-soft: #e5f3eb;
   --color-wait: #8a5200;
   --color-wait-soft: #fbf0de;
-  --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  /* Public site: club orange (darkened from #FF6500 to pass contrast with white text) */
+  --color-club: #c2410c;
+  --color-club-soft: #fff1e8;
+  --font-sans: var(--font-body), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: var(--font-head), var(--font-body), "Noto Sans Bengali", system-ui, sans-serif;
 }
+
+.prose-bn { max-width: 68ch; white-space: pre-line; }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
