@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { campaignStatus, dateBn, getCampaign, getPhotos, getUpdates, mediaUrl, rangeBn } from '@/lib/content'
+import { campaignStatus, formatDate, formatRange, getCampaign, getPhotos, getUpdates, mediaUrl } from '@/lib/content'
 import { Display, Page, StatusChip } from '@/components/content'
 
 export const dynamic = 'force-dynamic'
@@ -19,106 +19,112 @@ export default async function CampaignPage({ params }: { params: Promise<{ slug:
   const live = status === 'running' || status === 'upcoming'
 
   return (
-    <Page>
-      <article className="grid gap-8">
-        <header className="grid gap-3">
-          <Link href="/campaigns" className="text-[15px] underline underline-offset-4">সব ক্যাম্পেইন</Link>
+    <>
+      <section className="relative overflow-hidden bg-ink text-white">
+        <div className="subtle-grid absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,101,0,0.28),transparent_24rem)]" aria-hidden="true" />
+        <header className="relative mx-auto grid max-w-6xl gap-4 px-4 py-12 sm:px-6 sm:py-16">
+          <Link href="/campaigns" className="text-sm font-bold text-white/70 hover:text-club">← All campaigns</Link>
           <span><StatusChip c={c} /></span>
-          <Display className="text-3xl sm:text-5xl">{c.title}</Display>
-          <p className="prose-bn text-lg text-muted">{c.summary}</p>
+          <Display className="max-w-4xl text-4xl sm:text-5xl">{c.title}</Display>
+          <p className="prose-text max-w-2xl text-lg text-white/75">{c.summary}</p>
         </header>
+      </section>
 
-        {c.cover_path && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={mediaUrl(c.cover_path)} alt="" className="aspect-[16/9] w-full max-w-3xl rounded-xl object-cover" />
-        )}
+      <Page>
+        <article className="grid gap-12">
+          {c.cover_path && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mediaUrl(c.cover_path)} alt="" className="aspect-[16/9] w-full max-w-4xl rounded-[1.1rem] object-cover shadow-xl" />
+          )}
 
-        {/* While it runs: when, where, how to take part, first. */}
-        {live && (
-          <section className="grid gap-5">
-            <dl className="grid gap-3 rounded-xl bg-sheet p-5 sm:grid-cols-2">
-              <div><dt className="text-sm text-muted">কবে</dt><dd className="text-lg font-semibold">{rangeBn(c.starts_on, c.ends_on)}</dd></div>
-              <div><dt className="text-sm text-muted">কোথায়</dt><dd className="text-lg font-semibold">{c.location}</dd></div>
-            </dl>
-            {c.ways.length > 0 && (
-              <div className="grid gap-3">
-                <Display as="h2" className="text-2xl">কীভাবে অংশ নেবেন</Display>
-                <ul className="grid gap-3 sm:grid-cols-3">
-                  {c.ways.map((w) => (
-                    <li key={w.title} className="grid content-start gap-2 rounded-xl border-2 border-club bg-sheet p-4">
-                      <span className="text-lg font-bold">{w.title}</span>
-                      <span className="prose-bn text-[15px]">{w.detail}</span>
-                      {w.link && (
-                        <a href={w.link} rel="noopener" className="justify-self-start rounded-lg bg-club px-4 py-2 font-semibold text-white hover:bg-[#9a3412]">
-                          এখানে নাম দিন
-                        </a>
-                      )}
+          {/* While it runs: when, where, how to take part, first. */}
+          {live && (
+            <section className="grid gap-6">
+              <dl className="home-card grid gap-4 p-6 sm:grid-cols-2">
+                <div><dt className="eyebrow">When</dt><dd className="mt-1 text-lg font-bold">{formatRange(c.starts_on, c.ends_on)}</dd></div>
+                <div><dt className="eyebrow">Where</dt><dd className="mt-1 text-lg font-bold">{c.location}</dd></div>
+              </dl>
+              {c.ways.length > 0 && (
+                <div className="grid gap-4">
+                  <Display as="h2" className="text-3xl">How to take part</Display>
+                  <ul className="grid gap-4 sm:grid-cols-3">
+                    {c.ways.map((w) => (
+                      <li key={w.title} className="home-card grid content-start gap-3 border-t-4 border-t-club p-5">
+                        <span className="text-lg font-bold">{w.title}</span>
+                        <span className="prose-text text-[15px] text-muted">{w.detail}</span>
+                        {w.link && (
+                          <a href={w.link} rel="noopener" className="justify-self-start rounded-md bg-club px-4 py-2 text-sm font-bold text-white hover:bg-club-hover">
+                            Sign up here
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Afterwards: results, thanks and photos, at the same link. */}
+          {status === 'completed' && (
+            <section className="grid gap-5">
+              <Display as="h2" className="text-3xl">Results</Display>
+              {c.results.length > 0 && (
+                <ul className="flex flex-wrap gap-x-12 gap-y-5">
+                  {c.results.map((r) => (
+                    <li key={r.label} className="grid">
+                      <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-club-ink">{r.value}</span>
+                      <span className="text-muted">{r.label}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-          </section>
-        )}
+              )}
+              {c.thanks_note && <p className="prose-text text-lg">{c.thanks_note}</p>}
+              <p className="text-sm font-semibold text-muted">{formatRange(c.starts_on, c.ends_on)} · {c.location}</p>
+            </section>
+          )}
+          {status === 'ended' && (
+            <p className="home-card p-5">This campaign has ended. Results and photos will be added here soon.</p>
+          )}
 
-        {/* Afterwards: results, thanks and photos, at the same link. */}
-        {status === 'completed' && (
-          <section className="grid gap-4">
-            <Display as="h2" className="text-2xl">ফলাফল</Display>
-            {c.results.length > 0 && (
-              <ul className="flex flex-wrap gap-x-10 gap-y-4">
-                {c.results.map((r) => (
-                  <li key={r.label} className="grid">
-                    <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold text-club">{r.value}</span>
-                    <span className="text-muted">{r.label}</span>
+          {photos.length > 0 && (
+            <section className="grid gap-4">
+              <Display as="h2" className="text-3xl">Photos</Display>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photos.map((p) => (
+                  <li key={p.id} className="grid gap-1">
+                    <a href={mediaUrl(p.path)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mediaUrl(p.path)} alt={p.caption ?? ''} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+                    </a>
+                    {p.caption && <span className="text-sm text-muted">{p.caption}</span>}
                   </li>
                 ))}
               </ul>
-            )}
-            {c.thanks_note && <p className="prose-bn text-lg">{c.thanks_note}</p>}
-            <p className="text-[15px] text-muted">{rangeBn(c.starts_on, c.ends_on)}। {c.location}</p>
-          </section>
-        )}
-        {status === 'ended' && (
-          <p className="rounded-xl bg-sheet p-4">ক্যাম্পেইন শেষ হয়েছে। ফলাফল আর ছবি শিগগির এখানে যোগ হবে।</p>
-        )}
+            </section>
+          )}
 
-        {photos.length > 0 && (
-          <section className="grid gap-3">
-            <Display as="h2" className="text-2xl">ছবি</Display>
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {photos.map((p) => (
-                <li key={p.id} className="grid gap-1">
-                  <a href={mediaUrl(p.path)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={mediaUrl(p.path)} alt={p.caption ?? ''} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
-                  </a>
-                  {p.caption && <span className="text-sm text-muted">{p.caption}</span>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {updates.length > 0 && (
-          <section className="grid gap-3">
-            <Display as="h2" className="text-2xl">আপডেট</Display>
-            <ol className="grid gap-4 border-l-2 border-line pl-4">
-              {updates.map((u) => (
-                <li key={u.id} className="grid gap-1">
-                  <span className="text-sm text-muted">{dateBn(u.published_at ?? u.created_at)}</span>
-                  <span className="font-semibold">{u.title}</span>
-                  <p className="prose-bn text-[15px]">{u.body}</p>
-                  {u.photo_path && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={mediaUrl(u.photo_path)} alt="" loading="lazy" className="mt-1 max-h-80 w-auto rounded-lg object-cover" />
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </article>
-    </Page>
+          {updates.length > 0 && (
+            <section className="grid gap-4">
+              <Display as="h2" className="text-3xl">Updates</Display>
+              <ol className="grid gap-5 border-l-2 border-club pl-5">
+                {updates.map((u) => (
+                  <li key={u.id} className="grid gap-1">
+                    <span className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{formatDate(u.published_at ?? u.created_at)}</span>
+                    <span className="font-bold">{u.title}</span>
+                    <p className="prose-text text-[15px]">{u.body}</p>
+                    {u.photo_path && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={mediaUrl(u.photo_path)} alt="" loading="lazy" className="mt-1 max-h-80 w-auto rounded-lg object-cover" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </article>
+      </Page>
+    </>
   )
 }

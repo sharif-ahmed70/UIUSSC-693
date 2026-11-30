@@ -1,13 +1,20 @@
 import Link from 'next/link'
-import { campaignStatus, daysLeftBn, getCampaigns, getSettings, getUpdates, rangeBn } from '@/lib/content'
-import { CampaignCard, Display, Page, UpdateRow } from '@/components/content'
+import { campaignStatus, daysLeft, formatRange, getCampaigns, getSettings, getUpdates, mediaUrl } from '@/lib/content'
+import { CampaignCard, Display, SectionHead, StatusChip, UpdateRow } from '@/components/content'
 
 export const dynamic = 'force-dynamic'
 
-const work = [
-  { title: 'শীতবস্ত্র ও ত্রাণ', text: 'শীতে কাপড় আর কম্বল, দুর্যোগে জরুরি সামগ্রী সংগ্রহ করে পৌঁছে দেওয়া।' },
-  { title: 'রক্তদান সহায়তা', text: 'ক্যাম্পাসে রক্তদান ক্যাম্প, আর UIU শিক্ষার্থীদের জন্য রক্তদাতা খোঁজার সেবা।' },
-  { title: 'সামাজিক ক্যাম্পেইন', text: 'সচেতনতা আর সহায়তার কাজ, যেখানে শিক্ষার্থীরা নিজেরাই হাত লাগান।' },
+const values = [
+  { title: 'Compassion', text: 'We approach people and communities with empathy, respect and care.' },
+  { title: 'Responsibility', text: 'We plan and serve with accountability to students, partners and the people we help.' },
+  { title: 'Collaboration', text: 'We work across departments, with volunteers, alumni and community partners.' },
+  { title: 'Impact', text: 'We focus on programs that make a practical, measurable difference.' },
+]
+
+const services = [
+  { title: 'Blood Donation Support', text: 'Campus donation camps, and a donor service that helps UIU students find blood in an emergency.', href: '/blood' },
+  { title: 'Relief & Donation Drives', text: 'Collecting and distributing winter clothes, blankets and emergency supplies.', href: '/campaigns' },
+  { title: 'Community Campaigns', text: 'Awareness and support programs where students do the work themselves.', href: '/campaigns' },
 ]
 
 export default async function Home() {
@@ -15,112 +22,199 @@ export default async function Home() {
   const running = campaigns.filter((c) => campaignStatus(c) === 'running')
   const upcoming = campaigns.filter((c) => campaignStatus(c) === 'upcoming')
   const done = campaigns.filter((c) => campaignStatus(c) === 'completed' && c.results.length > 0).slice(0, 3)
-  const lead = running[0]
+  const lead = running[0] ?? upcoming[0]
+  const more = [...running, ...upcoming].filter((c) => c.id !== lead?.id)
 
   return (
-    <Page>
-      <section className="grid gap-5">
-        <Display className="max-w-3xl text-3xl sm:text-5xl">
-          {settings.tagline ?? 'UIU-র শিক্ষার্থীরা মিলে মানুষের পাশে দাঁড়াই।'}
-        </Display>
-        <div className="flex flex-wrap gap-3">
-          <Link href={lead ? `/campaigns/${lead.slug}` : '/campaigns'} className="rounded-lg bg-club px-5 py-3 font-semibold text-white hover:bg-[#9a3412]">
-            এখন যা চলছে
-          </Link>
-          <Link href="/join" className="rounded-lg border border-ink px-5 py-3 font-semibold hover:bg-sheet">যুক্ত হোন</Link>
+    <main>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-ink text-white">
+        <div className="subtle-grid absolute inset-0 opacity-70" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_72%_22%,rgba(47,168,79,0.22),transparent_22rem),radial-gradient(circle_at_95%_100%,rgba(255,101,0,0.35),transparent_26rem),linear-gradient(90deg,rgba(21,19,18,0.96),rgba(22,27,42,0.85)_50%,rgba(21,19,18,0.6))]"
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-12 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:items-center md:pb-20 md:pt-16">
+          <div>
+            <p className="font-[family-name:var(--font-display)] text-lg italic text-white/80">Serving Humanity, Building Community</p>
+            <p className="eyebrow on-dark mt-4">Student-led social impact at UIU</p>
+            <Display className="mt-4 max-w-3xl text-4xl leading-[1.06] sm:text-5xl lg:text-[3.65rem]">
+              United International University <span className="text-club">Social Services Club.</span>
+            </Display>
+            <p className="mt-5 max-w-2xl leading-7 text-white/78">
+              {settings.tagline || 'UIUSSC connects students with volunteer work, donation drives, blood donation support and community service.'}
+            </p>
+            <div className="mt-6 grid max-w-lg grid-cols-2 gap-3">
+              <div className="rounded-lg border border-white/12 bg-white/10 p-3 backdrop-blur">
+                <p className="text-xl font-black">{campaigns.length}</p>
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-white/65">Campaigns</p>
+              </div>
+              <div className="rounded-lg border border-white/12 bg-white/10 p-3 backdrop-blur">
+                <p className="text-xl font-black">{running.length}</p>
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-white/65">Running now</p>
+              </div>
+            </div>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/join" className="inline-flex min-h-12 items-center justify-center rounded-md bg-club px-6 py-3 text-sm font-extrabold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-club-hover">
+                Join as a Volunteer
+              </Link>
+              <Link href="/campaigns" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/25 px-6 py-3 text-sm font-extrabold transition hover:-translate-y-0.5 hover:bg-white/10">
+                Explore Campaigns
+              </Link>
+              <Link href="/join#donor" className="inline-flex min-h-12 items-center justify-center text-sm font-bold underline decoration-club decoration-2 underline-offset-8 transition hover:text-club">
+                Become a Blood Donor
+              </Link>
+            </div>
+          </div>
+
+          <div className="md:justify-self-end">
+            <div className="home-card max-w-md overflow-hidden text-ink">
+              {lead ? (
+                <>
+                  <div className="relative h-40 overflow-hidden bg-[linear-gradient(135deg,#161b2a,#ff6500)]">
+                    {lead.cover_path && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={mediaUrl(lead.cover_path)} alt="" className="h-full w-full object-cover" />
+                    )}
+                    <span className="absolute left-4 top-4"><StatusChip c={lead} /></span>
+                  </div>
+                  <div className="p-5">
+                    <Display as="h2" className="text-2xl">{lead.title}</Display>
+                    <div className="mt-3 grid gap-1 text-sm font-semibold text-muted">
+                      <p>{formatRange(lead.starts_on, lead.ends_on)}</p>
+                      <p>{lead.location}</p>
+                    </div>
+                    {lead.ways.length > 0 && (
+                      <p className="mt-3 text-sm leading-6 text-muted">How to help: {lead.ways.map((w) => w.title).join(', ')}</p>
+                    )}
+                    <div className="mt-5 flex flex-wrap items-center gap-4">
+                      <Link href={`/campaigns/${lead.slug}`} className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-club">
+                        How to take part
+                      </Link>
+                      {campaignStatus(lead) === 'running' && (
+                        <span className="font-[family-name:var(--font-display)] text-xl font-bold text-club-ink">{daysLeft(lead.ends_on)}</span>
+                      )}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="p-6">
+                  <span className="rounded-full bg-club-soft px-3 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-club-ink">UIUSSC Impact</span>
+                  <Display as="h2" className="mt-5 text-2xl">Programs coming soon</Display>
+                  <p className="mt-4 text-sm leading-6 text-muted">Our next campaign will appear here as soon as it is announced.</p>
+                  <Link href="/campaigns" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-club">
+                    See past campaigns
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {lead && (
-        <section aria-labelledby="now" className="grid gap-4 rounded-2xl bg-ink p-5 text-white sm:grid-cols-[1fr_auto] sm:items-end sm:p-8">
-          <div className="grid gap-2">
-            <p id="now" className="text-[15px] text-white/70">এখন চলছে</p>
-            <Display as="h2" className="text-2xl sm:text-4xl">{lead.title}</Display>
-            <p className="text-white/85">{rangeBn(lead.starts_on, lead.ends_on)}। {lead.location}</p>
-            {lead.ways.length > 0 && (
-              <p className="text-white/85">অংশ নিতে পারেন: {lead.ways.map((w) => w.title).join(', ')}</p>
-            )}
-            <Link href={`/campaigns/${lead.slug}`} className="mt-2 justify-self-start rounded-lg bg-club px-5 py-3 font-semibold hover:bg-[#9a3412]">
-              কীভাবে অংশ নেবেন
+      <div className="mx-auto grid max-w-6xl gap-20 px-4 py-16 sm:px-6">
+        {/* Who we are */}
+        <section className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+          <div className="grid gap-5">
+            <SectionHead label="Who we are" title="Students serving communities with purpose" />
+            <p className="max-w-xl leading-7 text-muted">
+              {settings.about?.split('\n')[0] ||
+                'United International University Social Services Club is a student-led club for social welfare, humanitarian service, awareness programs and responsible volunteering.'}
+            </p>
+            <Link href="/about" className="inline-flex min-h-11 items-center justify-self-start rounded-md bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-club">
+              Discover UIUSSC
             </Link>
           </div>
-          <p className="font-[family-name:var(--font-display)] text-5xl font-extrabold text-[#ffb489] sm:text-7xl">
-            {daysLeftBn(lead.ends_on)}
-          </p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {values.map((v) => (
+              <li key={v.title} className="home-card p-5">
+                <span className="block h-1 w-8 rounded-full bg-club" aria-hidden="true" />
+                <p className="mt-3 font-bold">{v.title}</p>
+                <p className="mt-1 text-sm leading-6 text-muted">{v.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
-      )}
 
-      {(running.length > 1 || upcoming.length > 0) && (
-        <section className="grid gap-4">
-          <Display as="h2" className="text-2xl">{running.length > 1 ? 'আরও চলছে ও আসছে' : 'আসছে'}</Display>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[...running.slice(1), ...upcoming].map((c) => <CampaignCard key={c.id} c={c} />)}
-          </div>
-        </section>
-      )}
-
-      <section className="grid gap-4">
-        <Display as="h2" className="text-2xl">আমরা যা করি</Display>
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {work.map((w) => (
-            <li key={w.title} className="grid gap-1 border-l-4 border-club pl-4">
-              <span className="text-lg font-bold">{w.title}</span>
-              <span className="text-[15px] text-muted">{w.text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="grid gap-4">
-        <Display as="h2" className="text-2xl">যেভাবে যুক্ত হতে পারেন</Display>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Link href={lead ? `/campaigns/${lead.slug}` : '/campaigns'} className="rounded-xl bg-sheet p-4 hover:outline hover:outline-ink">
-            <span className="block font-bold">চলমান ক্যাম্পেইনে দান করুন</span>
-            <span className="text-[15px] text-muted">কী লাগবে আর কোথায় দেবেন, ক্যাম্পেইনের পাতায় আছে।</span>
-          </Link>
-          <Link href="/join" className="rounded-xl bg-sheet p-4 hover:outline hover:outline-ink">
-            <span className="block font-bold">ভলান্টিয়ার হোন</span>
-            <span className="text-[15px] text-muted">ক্যাম্পেইনের দিনে সময় দিন, ক্লাবের কাজে হাত লাগান।</span>
-          </Link>
-          <Link href="/join#donor" className="rounded-xl bg-sheet p-4 hover:outline hover:outline-ink">
-            <span className="block font-bold">রক্তদাতা হিসেবে নাম দিন</span>
-            <span className="text-[15px] text-muted">শুধু আপনার সম্মতিতে, যাচাইকৃত শিক্ষার্থীরা প্রয়োজনে কল করবেন।</span>
-          </Link>
-        </div>
-      </section>
-
-      {updates.length > 0 && (
-        <section className="grid gap-2">
-          <div className="flex items-baseline justify-between">
-            <Display as="h2" className="text-2xl">সর্বশেষ আপডেট</Display>
-            <Link href="/updates" className="text-[15px] underline underline-offset-4">সব আপডেট</Link>
-          </div>
-          <ul className="grid divide-y divide-line">{updates.map((u) => <UpdateRow key={u.id} u={u} />)}</ul>
-        </section>
-      )}
-
-      {done.length > 0 && (
-        <section className="grid gap-4">
-          <Display as="h2" className="text-2xl">যা করেছি</Display>
-          <ul className="grid gap-4 sm:grid-cols-3">
-            {done.map((c) => (
-              <li key={c.id}>
-                <Link href={`/campaigns/${c.slug}`} className="grid gap-2 rounded-xl bg-sheet p-4 hover:outline hover:outline-ink">
-                  <span className="font-bold">{c.title}</span>
-                  <span className="flex flex-wrap gap-x-5 gap-y-1">
-                    {c.results.map((r) => (
-                      <span key={r.label}>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-club">{r.value}</span>{' '}
-                        <span className="text-[15px] text-muted">{r.label}</span>
-                      </span>
-                    ))}
-                  </span>
+        {/* Areas of service */}
+        <section className="grid gap-8">
+          <SectionHead label="Service focus" title="Our areas of service" />
+          <ul className="grid gap-4 md:grid-cols-3">
+            {services.map((s) => (
+              <li key={s.title}>
+                <Link href={s.href} className="home-card group grid h-full gap-3 p-6 transition hover:-translate-y-0.5">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-club-soft text-xl font-bold text-club-ink" aria-hidden="true">+</span>
+                  <span className="text-lg font-bold group-hover:text-club-ink">{s.title}</span>
+                  <span className="text-sm leading-6 text-muted">{s.text}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
-      )}
-    </Page>
+
+        {more.length > 0 && (
+          <section className="grid gap-8">
+            <SectionHead label="Campaigns" title="Also running and coming up" />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {more.map((c) => <CampaignCard key={c.id} c={c} />)}
+            </div>
+          </section>
+        )}
+
+        {done.length > 0 && (
+          <section className="grid gap-8">
+            <SectionHead label="Our impact" title="What we have done" />
+            <ul className="grid gap-4 md:grid-cols-3">
+              {done.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/campaigns/${c.slug}`} className="home-card grid h-full gap-4 p-6 transition hover:-translate-y-0.5">
+                    <span className="font-bold">{c.title}</span>
+                    <span className="grid gap-2">
+                      {c.results.map((r) => (
+                        <span key={r.label} className="flex items-baseline gap-2">
+                          <span className="font-[family-name:var(--font-display)] text-3xl font-bold text-club-ink">{r.value}</span>
+                          <span className="text-sm text-muted">{r.label}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {updates.length > 0 && (
+          <section className="grid gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <SectionHead label="Notices & news" title="Latest updates" />
+              <Link href="/updates" className="text-sm font-bold underline decoration-club decoration-2 underline-offset-4">All updates</Link>
+            </div>
+            <ul className="home-card grid divide-y divide-line p-2">{updates.map((u) => <UpdateRow key={u.id} u={u} />)}</ul>
+          </section>
+        )}
+      </div>
+
+      {/* Get involved */}
+      <section className="relative overflow-hidden bg-ink text-white">
+        <div className="subtle-grid absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,101,0,0.25),transparent_26rem)]" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div className="grid gap-3">
+            <p className="eyebrow on-dark">Get involved</p>
+            <Display as="h2" className="text-3xl sm:text-4xl">Give your time, your blood or your support.</Display>
+            <p className="max-w-xl text-white/75">Volunteer at a campaign, donate to a drive, or register as a blood donor for UIU students in need.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/join" className="inline-flex min-h-12 items-center justify-center rounded-md bg-club px-6 py-3 text-sm font-extrabold transition hover:bg-club-hover">
+              Join UIUSSC
+            </Link>
+            <Link href="/join#donor" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/25 px-6 py-3 text-sm font-extrabold transition hover:bg-white/10">
+              Become a donor
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
   )
 }

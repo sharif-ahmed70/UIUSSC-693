@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabaseServer } from '@/lib/supabase/server'
-import { dateBn, getUpdate, mediaUrl } from '@/lib/content'
+import { formatDate, getUpdate, mediaUrl } from '@/lib/content'
 import { Display, Page } from '@/components/content'
 
 export const dynamic = 'force-dynamic'
@@ -23,18 +23,18 @@ export default async function UpdatePage({ params }: { params: Promise<{ slug: s
   }
   return (
     <Page>
-      <article className="grid max-w-3xl gap-4">
-        <Link href="/updates" className="text-[15px] underline underline-offset-4">সব আপডেট</Link>
-        <p className="text-[15px] text-muted">{u.kind === 'notice' ? 'নোটিশ' : 'খবর'}। {dateBn(u.published_at ?? u.created_at)}</p>
-        <Display className="text-3xl sm:text-4xl">{u.title}</Display>
+      <article className="grid max-w-3xl gap-5">
+        <Link href="/updates" className="text-sm font-bold underline decoration-club decoration-2 underline-offset-4">← All updates</Link>
+        <p className="eyebrow">{u.kind === 'notice' ? 'Notice' : 'News'} · {formatDate(u.published_at ?? u.created_at)}</p>
+        <Display className="text-4xl sm:text-5xl">{u.title}</Display>
         {u.photo_path && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={mediaUrl(u.photo_path)} alt="" className="w-full rounded-xl object-cover" />
+          <img src={mediaUrl(u.photo_path)} alt="" className="w-full rounded-[1.1rem] object-cover shadow-xl" />
         )}
-        <p className="prose-bn text-lg">{u.body}</p>
+        <p className="prose-text text-lg leading-8">{u.body}</p>
         {campaign && (
-          <Link href={`/campaigns/${campaign.slug}`} className="justify-self-start rounded-lg bg-club px-4 py-2 font-semibold text-white hover:bg-[#9a3412]">
-            {campaign.title} ক্যাম্পেইন দেখুন
+          <Link href={`/campaigns/${campaign.slug}`} className="justify-self-start rounded-md bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-club">
+            See the {campaign.title} campaign
           </Link>
         )}
       </article>

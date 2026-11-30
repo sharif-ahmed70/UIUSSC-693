@@ -141,7 +141,7 @@ select throws_ok($$ select public.verify_student_by_email('Someone', '2021000001
   'P0001', 'STUDENT_ID_IN_USE', 'One student ID cannot back two accounts');
 
 select tests.as_user('a0000000-0000-4000-8000-00000000000c');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-01 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
   '42501', 'NOT_VERIFIED', 'Unverified student cannot request numbers');
 
 select tests.as_user('a0000000-0000-4000-8000-00000000000b');
@@ -182,18 +182,18 @@ set local role authenticated;
 -- 10:00 A requests
 select tests.at('2026-12-01 10:00:00+06');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
-select lives_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-01 16:00+06') $$,
+select lives_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
   '10:00 A creates a request');
 select is(tests.card_donors('a0000000-0000-4000-8000-00000000000a'), 'D1,D2,D3',
   'A gets three cards: never-shared first, then longest unshared; mismatches excluded');
 select ok(position('+880' in public.get_my_request(null)::text) = 0, 'Card list contains no phone number');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-01 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
   'P0001', 'ONE_OPEN_REQUEST', 'A cannot open a second request to bypass limits');
 
 -- 10:02 B requests
 select tests.at('2026-12-01 10:02:00+06');
 select tests.as_user('a0000000-0000-4000-8000-00000000000b');
-select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ২'), '2026-12-01 18:00+06');
+select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 2'), '2026-12-01 18:00+06');
 select is(tests.card_donors('a0000000-0000-4000-8000-00000000000b'), 'D4,D1,D2',
   'B sees D4 first because D1-D3 are already on A''s cards; cards do not lock anyone');
 
@@ -288,17 +288,17 @@ select public.report_contact_outcome(tests.reveal_of('a0000000-0000-4000-8000-00
 select is((public.get_my_request(null) -> 'quota' ->> 'daily_used')::integer, 3, 'A has used 3 numbers');
 select is(public.get_my_request(null) -> 'next_reveal' ->> 'reason', 'no_available_donor',
   '10:21 nobody else is free; A is told so');
-select ok((public.get_my_request(null) -> 'nearby_areas')::text like '%পল্লবী%', 'A is offered nearby areas');
+select ok((public.get_my_request(null) -> 'nearby_areas')::text like '%Pallabi%', 'A is offered nearby areas');
 
 -- Another student at 10:21 sees nobody: D1 resting, D2 paused, D3 and D4 held
 select tests.as_user('a0000000-0000-4000-8000-000000000010');
-select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-01 20:00+06');
+select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 20:00+06');
 select is(tests.card_donors('a0000000-0000-4000-8000-000000000010'), '', 'N gets no card while every donor is busy or resting');
 
 -- 10:22 A asks for help (no need to exhaust five numbers)
 select tests.at('2026-12-01 10:22:00+06');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
-select ok(public.request_help(tests.req_of('a0000000-0000-4000-8000-00000000000a'), 'কেউ ধরছেন না, 01712345678 এ কল দিন')
+select ok(public.request_help(tests.req_of('a0000000-0000-4000-8000-00000000000a'), 'No one answers, call 01712345678')
           -> 'request' ->> 'help_requested_at' is not null, '10:22 A requests help');
 reset role;
 select ok((select help_note from private.blood_requests where id = tests.req_of('a0000000-0000-4000-8000-00000000000a')) !~ '[0-9]{10}',
@@ -365,7 +365,7 @@ from generate_series(1, 16) i;
 set local role authenticated;
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
 select tests.at('2026-12-03 09:59:00+06');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৫'), '2026-12-03 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 6, '2026-12-03 10:00+06'), 'no_card:daily_limit:6',
   'Five numbers per 24 h, then the next card is locked');
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
@@ -375,7 +375,7 @@ select is(public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-0000
 
 select tests.at('2026-12-03 10:30:00+06');
 select public.close_blood_request(tests.req_of('a0000000-0000-4000-8000-00000000000f'), 'no_longer_needed');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৫'), '2026-12-03 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 1, '2026-12-03 10:31+06'), 'no_card:daily_limit:1',
   'A new request does not reset the limit');
 
@@ -392,7 +392,7 @@ select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 4, '2026-12-03 11:
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
 select tests.at('2026-12-04 12:00:00+06');
 select public.close_blood_request(tests.req_of('a0000000-0000-4000-8000-00000000000f'), 'no_longer_needed');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৫'), '2026-12-04 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-04 20:00+06');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 5, '2026-12-04 12:01+06'), 'no_card:monthly_limit:5',
   'Next day: the 30-day cap of 12 distinct numbers stops harvesting');
 
@@ -406,7 +406,7 @@ update private.donors set last_shared_at = '2026-11-20 10:00+06' where first_nam
 set local role authenticated;
 select tests.as_user('a0000000-0000-4000-8000-000000000010');
 select tests.at('2026-12-04 13:00:00+06');
-select is((public.create_blood_request('A-', 'platelets', 3, tests.hospital('উদাহরণ হাসপাতাল ৩'), '2026-12-04 22:00+06')
+select is((public.create_blood_request('A-', 'platelets', 3, tests.hospital('Example Hospital 3'), '2026-12-04 22:00+06')
            -> 'quota' ->> 'daily_limit')::integer, 9, 'Three units raise the 24 h limit to 9');
 select is(public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000010'),
                                       tests.card('a0000000-0000-4000-8000-000000000010', 'F1')) ->> 'status', 'ok', 'Open F1');
@@ -425,15 +425,15 @@ select private.add_donor('G1', 'O-', '01000000501', null, array['badda'], null, 
 set local role authenticated;
 select tests.at('2026-12-05 10:00:00+06');
 select tests.as_user('a0000000-0000-4000-8000-000000000021');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৪'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
 select is(tests.cycle('a0000000-0000-4000-8000-000000000021', 1, '2026-12-05 10:01+06'), 'ok:1', 'R1 reaches G1');
 select tests.as_user('a0000000-0000-4000-8000-000000000022');
 select tests.at('2026-12-05 10:30:00+06');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৪'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
 select is(tests.cycle('a0000000-0000-4000-8000-000000000022', 1, '2026-12-05 10:31+06'), 'ok:1', 'R2 reaches G1');
 select tests.as_user('a0000000-0000-4000-8000-000000000023');
 select tests.at('2026-12-05 11:00:00+06');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ৪'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
 select is(tests.card_donors('a0000000-0000-4000-8000-000000000023'), '', 'A third student this week does not get G1');
 select is(public.get_my_request(null) -> 'next_reveal' ->> 'reason', 'no_available_donor', 'R3 is told nobody is available');
 
@@ -496,7 +496,7 @@ select tests.as_user('a0000000-0000-4000-8000-000000000011');
 select throws_ok($$ select public.verify_student_by_email('Test Person', '0112620099', '01000000999') $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no new verification');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('উদাহরণ হাসপাতাল ১'), '2026-12-02 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-02 16:00+06') $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no new request');
 select throws_ok($$ select public.reveal_donor_contact(gen_random_uuid(), gen_random_uuid()) $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no number is revealed');

@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Button, GroupLabel, Notice } from '@/components/ui'
 import type { Card, Outcome, Snapshot } from '@/lib/blood/types'
 import {
-  blockBn, bn, componentBn, dateTimeBn, errorText, finalOutcomes, outcomeBn, outcomeOrder,
-  phoneLocal, revealStatusBn, timeBn,
+  blockText, num, componentText, formatDateTime, errorText, finalOutcomes, outcomeText, outcomeOrder,
+  phoneLocal, revealStatusText, formatTime,
 } from '@/lib/blood/text'
 import { addNearbyArea, askForHelp, closeRequest, refreshRequest, reportOutcome, revealContact } from '../actions'
 
@@ -44,8 +44,8 @@ export function RequestView({ initial, teamHours }: { initial: Snapshot; teamHou
       setContacts((c) => ({ ...c, [card.card_id]: { first_name: data.first_name, phone: data.phone, openedAt: Date.now() } }))
     } else {
       const retryAt = 'retry_at' in data ? data.retry_at : undefined
-      const extra = retryAt ? ` ${timeBn(retryAt)}-এর পর।` : ''
-      setMessage({ tone: 'wait', text: (revealStatusBn[data.status] ?? 'এখন খোলা যাচ্ছে না।') + extra })
+      const extra = retryAt ? ` Try after ${formatTime(retryAt)}.` : ''
+      setMessage({ tone: 'wait', text: (revealStatusText[data.status] ?? 'This can’t be opened right now.') + extra })
     }
     await refresh()
   }
@@ -65,7 +65,7 @@ export function RequestView({ initial, teamHours }: { initial: Snapshot; teamHou
         return rest
       })
     }
-    if (outcome === 'agreed') setMessage({ tone: 'go', text: 'ভালো খবর। ডোনারকে হাসপাতালের ঠিকানা আর সময় জানিয়ে দিন।' })
+    if (outcome === 'agreed') setMessage({ tone: 'go', text: 'Good news. Give the donor the hospital address and time.' })
   }
 
   return (
@@ -77,13 +77,14 @@ export function RequestView({ initial, teamHours }: { initial: Snapshot; teamHou
       ) : (
         <>
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
-          {snap.next_reveal.reason && !['outcome_pending', 'not_needed'].includes(snap.next_reveal.reason) && (
+          {snap.next_reveal.reason && !['outcome_pending', 'not_needed'].includes(snap.next_reveal.reason)
+            && !(snap.next_reveal.reason === 'no_available_donor' && snap.cards.length === 0) && (
             <Notice tone="wait">
-              {blockBn[snap.next_reveal.reason] ?? ''}
+              {blockText[snap.next_reveal.reason] ?? ''}
             </Notice>
           )}
 
-          <ol className="grid gap-3" aria-label="ডোনার কার্ড">
+          <ol className="grid gap-3" aria-label="Donor cards">
             {snap.cards.map((card) => (
               <DonorCard
                 key={card.card_id} card={card} contact={contacts[card.card_id]}
@@ -93,14 +94,14 @@ export function RequestView({ initial, teamHours }: { initial: Snapshot; teamHou
             ))}
             {snap.cards.length === 0 && (
               <li className="rounded-xl border border-dashed border-line bg-sheet p-5 text-muted">
-                এই মুহূর্তে কোনো উপযুক্ত ডোনার পাওয়া যায়নি। কাছাকাছি এলাকা যোগ করুন বা সাহায্য চান।
+                No suitable donor is available right now. Add a nearby area or ask for help.
               </li>
             )}
           </ol>
 
           <p className="text-sm text-muted tabular">
-            ২৪ ঘণ্টায় আরও {bn(Math.max(0, snap.quota.daily_limit - snap.quota.daily_used))}টি নতুন নম্বর খুলতে পারবেন।
-            একই ডোনারকে আবার কল করলে গোনা হয় না।
+            You can open {num(Math.max(0, snap.quota.daily_limit - snap.quota.daily_used))} more new numbers in 24 hours.
+            Calling the same donor again does not count.
           </p>
 
           <NearbyAreas snap={snap} onAdd={async (id) => {
@@ -119,7 +120,7 @@ export function RequestView({ initial, teamHours }: { initial: Snapshot; teamHou
             const res = await askForHelp(r.id, note)
             if (res.ok) {
               setSnap(res.data)
-              setMessage({ tone: 'go', text: 'ব্লাড টিমকে জানানো হয়েছে। তারা আপনার আপডেট দেখে যোগাযোগ করবে।' })
+              setMessage({ tone: 'go', text: 'The blood team has been told. They will look at your updates and get in touch.' })
             } else setMessage({ tone: 'blood', text: errorText(res.code) })
           }} />
         </>
@@ -135,17 +136,17 @@ function RequestHeader({ snap }: { snap: Snapshot }) {
     <section className="flex gap-4 rounded-xl bg-sheet p-4">
       <GroupLabel group={r.blood_group} size="lg" />
       <div className="grid min-w-0 gap-0.5">
-        <h1 className="text-xl font-bold">{bn(r.units_needed)} ব্যাগ {componentBn[r.component]}</h1>
-        <p className="text-[15px]">{r.hospital}, {r.areas.find((a) => a.added_by === 'hospital')?.name_bn}</p>
-        <p className="text-[15px] text-muted">লাগবে {dateTimeBn(r.needed_at)}</p>
+        <h1 className="text-xl font-bold">{num(r.units_needed)} {r.units_needed === 1 ? 'bag' : 'bags'} of {componentText[r.component].toLowerCase()}</h1>
+        <p className="text-[15px]">{r.hospital}, {r.areas.find((a) => a.added_by === 'hospital')?.name}</p>
+        <p className="text-[15px] text-muted">Needed {formatDateTime(r.needed_at)}</p>
         {(r.units_needed > 1 || p.agreed + p.donated > 0) && (
           <p className="mt-1 font-semibold">
-            {p.donated > 0 && `${bn(p.donated)} জন দিয়েছেন, `}
-            {p.agreed > 0 && `${bn(p.agreed)} জন রাজি। `}
-            {p.still_needed > 0 ? `এখনও ${bn(p.still_needed)} জন দরকার।` : 'আর কাউকে দরকার নেই।'}
+            {p.donated > 0 && `${num(p.donated)} donated, `}
+            {p.agreed > 0 && `${num(p.agreed)} agreed. `}
+            {p.still_needed > 0 ? `${num(p.still_needed)} more needed.` : 'No one else is needed.'}
           </p>
         )}
-        <p className="text-sm text-muted tabular">রেফারেন্স {r.ref}</p>
+        <p className="text-sm text-muted tabular">Reference {r.ref}</p>
       </div>
     </section>
   )
@@ -154,14 +155,14 @@ function RequestHeader({ snap }: { snap: Snapshot }) {
 function hints(card: Card) {
   const areas = card.matching_areas.join(', ')
   const donation = {
-    unknown: 'শেষ রক্তদানের তারিখ জানানো নেই',
-    over_4_months: 'শেষ রক্তদান ৪ মাসের বেশি আগে (নিজে জানানো)',
-    within_4_months: 'শেষ রক্তদান ৪ মাসের মধ্যে (নিজে জানানো)',
+    unknown: 'Last donation date not given',
+    over_4_months: 'Last donated over 4 months ago (self-reported)',
+    within_4_months: 'Last donated within 4 months (self-reported)',
   }[card.last_donation_hint]
   const shared = {
-    never: 'আগে কাউকে নম্বর দেওয়া হয়নি',
-    over_30_days: 'গত ৩০ দিনে কেউ নম্বর পাননি',
-    within_30_days: 'গত ৩০ দিনে একজন নম্বর পেয়েছেন',
+    never: 'Number not shared with anyone before',
+    over_30_days: 'No one got this number in the last 30 days',
+    within_30_days: 'One person got this number in the last 30 days',
     opened_by_you: '',
   }[card.shared_hint]
   return { areas, donation, shared }
@@ -187,22 +188,22 @@ function DonorCard({
       <div className="flex gap-3">
         <GroupLabel group={card.blood_group} />
         <div className="grid min-w-0 gap-0.5 text-[15px]">
-          <h2 className="text-lg font-bold">ডোনার {bn(card.position)}</h2>
-          <p>যেতে রাজি: {h.areas}</p>
+          <h2 className="text-lg font-bold">Donor {num(card.position)}</h2>
+          <p>Can travel to: {h.areas}</p>
           <p className="text-muted">{h.donation}</p>
           {h.shared && <p className="text-muted">{h.shared}</p>}
         </div>
       </div>
 
       {card.state === 'available' && (
-        <Button tone="blood" onClick={onReveal} disabled={pending}>{pending ? 'খোলা হচ্ছে…' : 'নম্বর দেখুন'}</Button>
+        <Button tone="blood" onClick={onReveal} disabled={pending}>{pending ? 'Opening…' : 'Show number'}</Button>
       )}
       {card.state === 'locked' && (
         <p className="text-[15px] text-muted">
-          {blockReason === 'outcome_pending' ? 'আগের নম্বরে কী হলো জানালে এটা খুলবে।' : blockBn[blockReason ?? ''] ?? ''}
+          {blockReason === 'outcome_pending' ? 'Tell us how the last call went and this one opens.' : blockText[blockReason ?? ''] ?? ''}
         </p>
       )}
-      {card.state === 'busy' && <p className="text-[15px] text-wait">এখন অন্য একজনের সঙ্গে কথা চলছে। একটু পরে আবার দেখুন।</p>}
+      {card.state === 'busy' && <p className="text-[15px] text-wait">Talking to someone else right now. Check again shortly.</p>}
 
       {o && (
         <OpenedContact card={card} contact={contact} pending={pending} onReveal={onReveal} onReport={onReport} isFinal={isFinal} />
@@ -238,9 +239,9 @@ function OpenedContact({
     <div className="grid gap-3 reveal-in">
       {o.outcome && (
         <p className={`text-[15px] font-semibold ${o.outcome === 'agreed' || o.outcome === 'donated' ? 'text-go' : 'text-wait'}`}>
-          {outcomeBn[o.outcome]}
-          {o.outcome === 'call_back' && o.callback_at && `, ${timeBn(o.callback_at)}-এ কল করুন`}
-          {o.outcome === 'no_answer' && o.retry_at && `, আবার কল করা যাবে ${timeBn(o.retry_at)}-এ`}
+          {outcomeText[o.outcome]}
+          {o.outcome === 'call_back' && o.callback_at && `, call at ${formatTime(o.callback_at)}`}
+          {o.outcome === 'no_answer' && o.retry_at && `, you can call again at ${formatTime(o.retry_at)}`}
         </p>
       )}
 
@@ -249,29 +250,29 @@ function OpenedContact({
           <p className="text-[15px]">{contact.first_name}</p>
           <p className="text-3xl font-bold tracking-wide tabular" translate="no">{phoneLocal(contact.phone)}</p>
           <a href={`tel:${contact.phone}`} className="grid min-h-12 place-items-center rounded-lg bg-go font-semibold text-white">
-            কল করুন
+            Call
           </a>
           {o.hold_expires_at && (
-            <p className="text-sm text-muted">{timeBn(o.hold_expires_at)} পর্যন্ত এই ডোনার শুধু আপনার জন্য রাখা আছে।</p>
+            <p className="text-sm text-muted">This donor is held for you until {formatTime(o.hold_expires_at)}.</p>
           )}
         </div>
       )}
 
       {!isFinal && !contact && !retryLater && (
-        <Button onClick={onReveal} disabled={pending}>নম্বর আবার দেখুন (গোনা হবে না)</Button>
+        <Button onClick={onReveal} disabled={pending}>Show number again (doesn’t count)</Button>
       )}
 
       {!isFinal && contact && (
         <div className="grid gap-2">
-          <p className="text-[15px] font-semibold">কল করার পর কী হলো?</p>
+          <p className="text-[15px] font-semibold">How did the call go?</p>
           {askMinutes ? (
             <div className="flex flex-wrap gap-2">
               {[30, 60, 180].map((m) => (
                 <Button key={m} onClick={() => { setAskMinutes(false); onReport('call_back', m) }} disabled={pending}>
-                  {m === 30 ? '৩০ মিনিট পর' : m === 60 ? '১ ঘণ্টা পর' : '৩ ঘণ্টা পর'}
+                  {m === 30 ? 'In 30 minutes' : m === 60 ? 'In 1 hour' : 'In 3 hours'}
                 </Button>
               ))}
-              <Button tone="quiet" onClick={() => setAskMinutes(false)}>বাতিল</Button>
+              <Button tone="quiet" onClick={() => setAskMinutes(false)}>Cancel</Button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
@@ -283,12 +284,12 @@ function OpenedContact({
                   disabled={pending || (x === 'no_answer' && waitSeconds > 0)}
                   onClick={() => (x === 'call_back' ? setAskMinutes(true) : onReport(x))}
                 >
-                  {x === 'no_answer' && waitSeconds > 0 ? `ফোন ধরেননি (${bn(waitSeconds)} সে.)` : outcomeBn[x]}
+                  {x === 'no_answer' && waitSeconds > 0 ? `No answer (${num(waitSeconds)}s)` : outcomeText[x]}
                 </Button>
               ))}
               {o.outcome === 'agreed' && (
                 <Button tone="go" className="col-span-2" disabled={pending} onClick={() => onReport('donated')}>
-                  রক্ত দেওয়া সম্পন্ন
+                  Donation done
                 </Button>
               )}
             </div>
@@ -297,7 +298,7 @@ function OpenedContact({
       )}
 
       {!isFinal && !contact && o.outcome === 'agreed' && (
-        <Button tone="go" disabled={pending} onClick={() => onReport('donated')}>রক্ত দেওয়া সম্পন্ন</Button>
+        <Button tone="go" disabled={pending} onClick={() => onReport('donated')}>Donation done</Button>
       )}
     </div>
   )
@@ -308,7 +309,7 @@ function NearbyAreas({ snap, onAdd }: { snap: Snapshot; onAdd: (id: string) => P
   if (snap.nearby_areas.length === 0) return null
   return (
     <section className="grid gap-2">
-      <h2 className="font-semibold">কাছাকাছি এলাকার ডোনারও খুঁজুন</h2>
+      <h2 className="font-semibold">Also look for donors in nearby areas</h2>
       <div className="flex flex-wrap gap-2">
         {snap.nearby_areas.map((a) => (
           <button
@@ -316,7 +317,7 @@ function NearbyAreas({ snap, onAdd }: { snap: Snapshot; onAdd: (id: string) => P
             className="rounded-full border border-line bg-sheet px-3 py-1.5 text-[15px] hover:border-ink"
             onClick={async () => { setBusy(true); await onAdd(a.id); setBusy(false) }}
           >
-            + {a.name_bn}
+            + {a.name}
           </button>
         ))}
       </div>
@@ -334,24 +335,24 @@ function HelpBar({ snap, onHelp }: { snap: Snapshot; onHelp: (note: string) => P
       <div className="mx-auto grid max-w-xl gap-2 px-4 py-3">
         {open ? (
           <>
-            <label htmlFor="help_note" className="font-semibold">ব্লাড টিমকে কী জানাতে চান? (ঐচ্ছিক)</label>
+            <label htmlFor="help_note" className="font-semibold">Anything to tell the blood team? (optional)</label>
             <textarea
               id="help_note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2}
               className="w-full rounded-lg border border-line p-2"
-              placeholder="যেমন: তিনজনই ফোন ধরছেন না, রাত ৮টার মধ্যে লাগবে"
+              placeholder="For example: none of the three answer, needed by 8 pm"
             />
             <div className="flex gap-2">
               <Button tone="blood" className="flex-1" disabled={busy}
                 onClick={async () => { setBusy(true); await onHelp(note); setBusy(false); setOpen(false) }}>
-                ব্লাড টিমকে জানান
+                Tell the blood team
               </Button>
-              <Button onClick={() => setOpen(false)}>বাতিল</Button>
+              <Button onClick={() => setOpen(false)}>Cancel</Button>
             </div>
           </>
         ) : (
           <div className="flex items-center gap-3">
-            <Button tone="blood" className="flex-1" onClick={() => setOpen(true)}>সাহায্য চাই</Button>
-            {asked && <span className="text-sm text-muted">{timeBn(asked)}-এ জানানো হয়েছে</span>}
+            <Button tone="blood" className="flex-1" onClick={() => setOpen(true)}>Get help</Button>
+            {asked && <span className="text-sm text-muted">Team told at {formatTime(asked)}</span>}
           </div>
         )}
       </div>
@@ -364,34 +365,34 @@ function CloseRequest({ onClose }: { onClose: (r: 'arranged_elsewhere' | 'no_lon
   if (confirm) {
     return (
       <div className="grid gap-2 rounded-xl border border-line bg-sheet p-4">
-        <p>রিকোয়েস্ট বন্ধ করলে রাখা ডোনাররা অন্যদের জন্য খালি হয়ে যাবেন। বন্ধ করবেন?</p>
+        <p>Closing the request frees the donors held for you. Close it?</p>
         <div className="flex gap-2">
-          <Button tone="blood" onClick={() => onClose(confirm)}>হ্যাঁ, বন্ধ করুন</Button>
-          <Button onClick={() => setConfirm(null)}>না</Button>
+          <Button tone="blood" onClick={() => onClose(confirm)}>Yes, close it</Button>
+          <Button onClick={() => setConfirm(null)}>No</Button>
         </div>
       </div>
     )
   }
   return (
     <div className="flex flex-wrap gap-x-5 gap-y-2">
-      <Button tone="quiet" onClick={() => setConfirm('arranged_elsewhere')}>অন্য জায়গা থেকে ব্যবস্থা হয়েছে</Button>
-      <Button tone="quiet" onClick={() => setConfirm('no_longer_needed')}>আর দরকার নেই</Button>
+      <Button tone="quiet" onClick={() => setConfirm('arranged_elsewhere')}>Arranged elsewhere</Button>
+      <Button tone="quiet" onClick={() => setConfirm('no_longer_needed')}>No longer needed</Button>
     </div>
   )
 }
 
 function Closed({ snap }: { snap: Snapshot }) {
   const text = {
-    fulfilled: 'রক্ত দেওয়া সম্পন্ন হয়েছে। ডোনার আর আপনাকে ধন্যবাদ।',
-    closed_elsewhere: 'অন্য জায়গা থেকে ব্যবস্থা হয়েছে বলে রিকোয়েস্ট বন্ধ করা হয়েছে।',
-    cancelled: 'রিকোয়েস্ট বন্ধ করা হয়েছে।',
-    expired: 'প্রয়োজনের সময় পার হয়ে যাওয়ায় রিকোয়েস্টের মেয়াদ শেষ হয়েছে।',
+    fulfilled: 'The donation is done. Thank you, and thanks to the donor.',
+    closed_elsewhere: 'The request was closed because blood was arranged elsewhere.',
+    cancelled: 'The request has been closed.',
+    expired: 'The request expired because the time it was needed has passed.',
     open: '',
   }[snap.request.status]
   return (
     <div className="grid gap-4">
       <Notice tone="go">{text}</Notice>
-      <Link href="/blood" className="font-semibold underline underline-offset-4">ব্লাড সেবার শুরুর পাতায় ফিরুন</Link>
+      <Link href="/blood" className="font-semibold underline underline-offset-4">Back to the blood service</Link>
     </div>
   )
 }

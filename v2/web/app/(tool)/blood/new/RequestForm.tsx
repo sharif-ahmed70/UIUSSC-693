@@ -2,10 +2,10 @@
 
 import { useActionState, useRef, useState } from 'react'
 import { Button, Field, Notice, inputClass } from '@/components/ui'
-import { componentBn } from '@/lib/blood/text'
+import { componentText } from '@/lib/blood/text'
 import { createRequest, type FormState } from '../actions'
 
-type Hospital = { id: string; name: string; area_bn: string }
+type Hospital = { id: string; name: string; area: string }
 
 const groups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
 
@@ -16,10 +16,10 @@ function dhakaLocal(offsetMinutes: number) {
 }
 
 const quick = [
-  { label: 'এখনই', minutes: 30 },
-  { label: '৩ ঘণ্টার মধ্যে', minutes: 180 },
-  { label: 'আজ রাতে', minutes: -1 },
-  { label: 'আগামীকাল সকালে', minutes: -2 },
+  { label: 'Right now', minutes: 30 },
+  { label: 'Within 3 hours', minutes: 180 },
+  { label: 'Tonight', minutes: -1 },
+  { label: 'Tomorrow morning', minutes: -2 },
 ]
 
 function quickValue(minutes: number) {
@@ -40,7 +40,7 @@ export function RequestForm({ hospitals }: { hospitals: Hospital[] }) {
   return (
     <form action={action} className="grid gap-6">
       <fieldset className="grid gap-2">
-        <legend className="mb-2 font-semibold">হাসপাতাল কোন গ্রুপ চেয়েছে?</legend>
+        <legend className="mb-2 text-sm font-bold">Which blood group did the hospital ask for?</legend>
         <div className="grid grid-cols-4 gap-2">
           {groups.map((g) => (
             <label
@@ -56,31 +56,31 @@ export function RequestForm({ hospitals }: { hospitals: Hospital[] }) {
         </div>
       </fieldset>
 
-      <Field label="কী লাগবে?">
+      <Field label="What is needed?">
         <select id="component" name="component" defaultValue="whole_blood" className={inputClass}>
-          {Object.entries(componentBn).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(componentText).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </Field>
 
       <div className="grid gap-2">
-        <span className="font-semibold">কত ব্যাগ?</span>
+        <span className="text-sm font-bold">How many bags?</span>
         <div className="flex items-center gap-3">
-          <Button type="button" onClick={() => setUnits((u) => Math.max(1, u - 1))} aria-label="এক ব্যাগ কমান" className="w-12">−</Button>
+          <Button type="button" onClick={() => setUnits((u) => Math.max(1, u - 1))} aria-label="One bag fewer" className="w-12">−</Button>
           <output className="w-10 text-center text-2xl font-bold tabular" aria-live="polite">{units}</output>
-          <Button type="button" onClick={() => setUnits((u) => Math.min(10, u + 1))} aria-label="এক ব্যাগ বাড়ান" className="w-12">+</Button>
+          <Button type="button" onClick={() => setUnits((u) => Math.min(10, u + 1))} aria-label="One bag more" className="w-12">+</Button>
           <input type="hidden" name="units" value={units} />
         </div>
       </div>
 
-      <Field label="হাসপাতাল" hint="এলাকা হাসপাতাল থেকে নিজে থেকেই ধরা হবে। তালিকায় না থাকলে ব্লাড টিমকে জানান।">
+      <Field label="Hospital" hint="The area is taken from the hospital. If the hospital is not listed, tell the blood team.">
         <select id="hospital_id" name="hospital_id" required defaultValue="" className={inputClass}>
-          <option value="" disabled>বেছে নিন</option>
-          {hospitals.map((h) => <option key={h.id} value={h.id}>{h.name} ({h.area_bn})</option>)}
+          <option value="" disabled>Choose a hospital</option>
+          {hospitals.map((h) => <option key={h.id} value={h.id}>{h.name} ({h.area})</option>)}
         </select>
       </Field>
 
       <div className="grid gap-2">
-        <span className="font-semibold">কখন লাগবে?</span>
+        <span className="text-sm font-bold">When is it needed?</span>
         <div className="flex flex-wrap gap-2">
           {quick.map((q) => (
             <button
@@ -100,12 +100,12 @@ export function RequestForm({ hospitals }: { hospitals: Hospital[] }) {
 
       <label className="flex gap-3 text-[15px]">
         <input type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-blood)]" />
-        <span>ডোনারদের নম্বর শুধু এই রিকোয়েস্টের জন্য ব্যবহার করব, কারও সঙ্গে শেয়ার করব না।</span>
+        <span>I will use donor numbers only for this request and will not share them with anyone.</span>
       </label>
 
       {state.error && <Notice tone="blood">{state.error}</Notice>}
       <Button tone="blood" type="submit" disabled={pending} className="min-h-14 text-lg">
-        {pending ? 'ডোনার খোঁজা হচ্ছে…' : 'ডোনার খুঁজুন'}
+        {pending ? 'Finding donors…' : 'Find donors'}
       </Button>
     </form>
   )

@@ -13,7 +13,7 @@ export async function grantExtra(_prev: CoordState, form: FormData): Promise<Coo
   })
   if (!res.ok) return { error: errorText(res.code) }
   revalidatePath(`/coordinator/${id}`)
-  return { ok: 'অতিরিক্ত নম্বর দেওয়া হয়েছে। শিক্ষার্থী এখনই খুলতে পারবেন।' }
+  return { ok: 'Extra numbers granted. The student can open them now.' }
 }
 
 export async function addArea(_prev: CoordState, form: FormData): Promise<CoordState> {
@@ -21,7 +21,7 @@ export async function addArea(_prev: CoordState, form: FormData): Promise<CoordS
   const res = await rpc('coord_add_area', { p_request_id: id, p_area_id: String(form.get('area_id')) })
   if (!res.ok) return { error: errorText(res.code) }
   revalidatePath(`/coordinator/${id}`)
-  return { ok: 'এলাকা যোগ হয়েছে। নতুন ডোনার থাকলে শিক্ষার্থীর কার্ডে আসবে।' }
+  return { ok: 'Area added. Any new donors will appear on the student’s cards.' }
 }
 
 export async function revealDonor(_prev: CoordState, form: FormData): Promise<CoordState> {
@@ -37,5 +37,5 @@ export async function closeForStudent(_prev: CoordState, form: FormData): Promis
   const res = await rpc('close_blood_request', { p_request_id: id, p_reason: String(form.get('reason')) })
   if (!res.ok) return { error: errorText(res.code) }
   revalidatePath('/coordinator')
-  return { ok: 'রিকোয়েস্ট বন্ধ করা হয়েছে।' }
+  return { ok: 'The request has been closed.' }
 }

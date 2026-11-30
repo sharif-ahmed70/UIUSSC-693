@@ -62,6 +62,7 @@ select id, 'content_editor' from auth.users where email = 'name@bscse.uiu.ac.bd'
 | `supabase/migrations/…04_v2_public_content.sql` | ক্যাম্পেইন, আপডেট, ছবি, কমিটি, সাইটের তথ্য, `media` বাকেট |
 | `supabase/migrations/…05_v2_uiu_student_domains.sql` | UIU-র ১১টি প্রোগ্রাম ইমেইল ডোমেইন |
 | `supabase/migrations/…06_v2_blood_switch.sql` | ব্লাড সেবার চালু/বন্ধ সুইচ (নতুন প্রজেক্টে বন্ধ) |
+| `supabase/migrations/…07_v2_english_area_names.sql` | রিকোয়েস্ট আর কো-অর্ডিনেটর তালিকায় এলাকার ইংরেজি নাম |
 | `supabase/checks/launch_check.sql` | আসল প্রজেক্টে লাইভের আগে চালানোর পরীক্ষা (কিছু বদলায় না) |
 | `supabase/seed.sql` | শুধু লোকাল/পরীক্ষা: এলাকা, উদাহরণ হাসপাতাল, ৪০ জন কাল্পনিক ডোনার (`+88010…`) |
 | `supabase/tests/*.test.sql` | ১১৬টি পরীক্ষা: দুই শিক্ষার্থীর পরিস্থিতি, কোটা, প্রাইভেসি, ডোনার লিংক, ডোমেইন, সুইচ, কনটেন্টের অনুমতি |

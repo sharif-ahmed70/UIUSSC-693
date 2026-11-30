@@ -27,85 +27,85 @@ export function CampaignEditor({ campaign: c, photos }: { campaign: Campaign | n
         <input type="hidden" name="cover_path" value={cover} />
 
         <section className="grid gap-4 rounded-xl bg-sheet p-4">
-          <Field label="ক্যাম্পেইনের নাম">
+          <Field label="Campaign name">
             <input
               name="title" required minLength={3} maxLength={120} defaultValue={c?.title} className={inputClass}
               onChange={(e) => { if (!slugTouched) setSlug(slugify(e.target.value)) }}
             />
           </Field>
-          <Field label="লিংকের নাম (ইংরেজিতে)" hint={`সাইটে লিংক হবে /campaigns/${slug || '…'}। প্রকাশের পর না বদলানোই ভালো।`}>
+          <Field label="Link name" hint={`The link will be /campaigns/${slug || '…'}. Best not to change it after publishing.`}>
             <input
               name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="winter-clothes-2026" value={slug}
               onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase()) }} className={`${inputClass} tabular`}
             />
           </Field>
-          <Field label="সংক্ষেপে কী হবে" hint="১০ থেকে ২৮০ অক্ষর। হোমপেজ আর শেয়ারে এটা দেখাবে।">
+          <Field label="Short summary" hint="10 to 280 characters. Shown on the home page and when shared.">
             <textarea name="summary" required minLength={10} maxLength={280} rows={3} defaultValue={c?.summary} className={`${inputClass} py-2`} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="শুরু"><input name="starts_on" type="date" required defaultValue={c?.starts_on} className={inputClass} /></Field>
-            <Field label="শেষ"><input name="ends_on" type="date" required defaultValue={c?.ends_on} className={inputClass} /></Field>
+            <Field label="Starts"><input name="starts_on" type="date" required defaultValue={c?.starts_on} className={inputClass} /></Field>
+            <Field label="Ends"><input name="ends_on" type="date" required defaultValue={c?.ends_on} className={inputClass} /></Field>
           </div>
-          <Field label="স্থান"><input name="location" required defaultValue={c?.location} className={inputClass} /></Field>
+          <Field label="Place"><input name="location" required defaultValue={c?.location} className={inputClass} /></Field>
         </section>
 
         <section className="grid gap-3 rounded-xl bg-sheet p-4">
-          <h2 className="text-lg font-bold">কীভাবে অংশ নেবেন (সর্বোচ্চ ৩টি)</h2>
+          <h2 className="text-lg font-bold">How to take part (up to 3)</h2>
           {[0, 1, 2].map((i) => (
             <fieldset key={i} className="grid gap-2 border-t border-line pt-3 first-of-type:border-0 first-of-type:pt-0">
-              <legend className="sr-only">উপায় {i + 1}</legend>
-              <input name={`way_title_${i}`} placeholder={['যেমন: কাপড় বা কম্বল দিন', 'যেমন: ভলান্টিয়ার হোন', 'যেমন: আর্থিক সহায়তা'][i]} defaultValue={c?.ways[i]?.title} className={inputClass} />
-              <textarea name={`way_detail_${i}`} rows={2} placeholder="কোথায়, কখন, কীভাবে" defaultValue={c?.ways[i]?.detail} className={`${inputClass} py-2`} />
-              <input name={`way_link_${i}`} type="url" placeholder="ঐচ্ছিক লিংক, যেমন Google Form" defaultValue={c?.ways[i]?.link} className={inputClass} />
+              <legend className="sr-only">Way {i + 1}</legend>
+              <input name={`way_title_${i}`} placeholder={['e.g. Donate clothes or blankets', 'e.g. Volunteer', 'e.g. Give money'][i]} defaultValue={c?.ways[i]?.title} className={inputClass} />
+              <textarea name={`way_detail_${i}`} rows={2} placeholder="Where, when and how" defaultValue={c?.ways[i]?.detail} className={`${inputClass} py-2`} />
+              <input name={`way_link_${i}`} type="url" placeholder="Optional link, e.g. a Google Form" defaultValue={c?.ways[i]?.link} className={inputClass} />
             </fieldset>
           ))}
         </section>
 
         <section className="grid gap-3 rounded-xl bg-sheet p-4">
-          <h2 className="text-lg font-bold">কভার ছবি</h2>
+          <h2 className="text-lg font-bold">Cover photo</h2>
           {cover && <div className="w-40"><Thumb path={cover} /></div>}
-          <ImageUpload folder="campaigns" label={cover ? 'কভার ছবি বদলান' : 'কভার ছবি দিন'} onUploaded={(p) => setCover(p[0])} />
+          <ImageUpload folder="campaigns" label={cover ? 'Change cover photo' : 'Add a cover photo'} onUploaded={(p) => setCover(p[0])} />
         </section>
 
         {c && (
           <section className="grid gap-3 rounded-xl border-2 border-go bg-sheet p-4">
-            <h2 className="text-lg font-bold">শেষ হলে: ফলাফল</h2>
-            <p className="text-[15px] text-muted">ক্যাম্পেইন শেষ করলে একই লিংকে তারিখের জায়গায় এই ফলাফল, ছবি আর ধন্যবাদ দেখাবে।</p>
+            <h2 className="text-lg font-bold">When it ends: results</h2>
+            <p className="text-[15px] text-muted">When you complete the campaign, the same link shows these results, photos and thanks instead of the dates.</p>
             {[0, 1, 2].map((i) => (
               <div key={i} className="grid grid-cols-[6rem_1fr] gap-2">
-                <input name={`result_value_${i}`} placeholder="৬৫০" defaultValue={c.results[i]?.value} className={`${inputClass} tabular`} aria-label={`ফলাফল ${i + 1}: সংখ্যা`} />
-                <input name={`result_label_${i}`} placeholder="কাপড় বিতরণ" defaultValue={c.results[i]?.label} className={inputClass} aria-label={`ফলাফল ${i + 1}: কী`} />
+                <input name={`result_value_${i}`} placeholder="650" defaultValue={c.results[i]?.value} className={`${inputClass} tabular`} aria-label={`Result ${i + 1}: number`} />
+                <input name={`result_label_${i}`} placeholder="clothes distributed" defaultValue={c.results[i]?.label} className={inputClass} aria-label={`Result ${i + 1}: what`} />
               </div>
             ))}
-            <Field label="ধন্যবাদ নোট">
+            <Field label="Thank-you note">
               <textarea name="thanks_note" rows={3} defaultValue={c.thanks_note ?? ''} className={`${inputClass} py-2`} />
             </Field>
             {completed
-              ? <Button type="submit" name="intent" value="reopen" disabled={pending}>আবার "চলছে" অবস্থায় ফেরান</Button>
-              : <Button tone="go" type="submit" name="intent" value="complete" disabled={pending}>ক্যাম্পেইন শেষ করুন, ফলাফল প্রকাশ করুন</Button>}
+              ? <Button type="submit" name="intent" value="reopen" disabled={pending}>Reopen as running</Button>
+              : <Button tone="go" type="submit" name="intent" value="complete" disabled={pending}>Complete campaign and publish results</Button>}
           </section>
         )}
 
         <label className="flex items-center gap-3 rounded-xl bg-sheet p-4">
           <input type="checkbox" name="is_published" defaultChecked={c?.is_published ?? false} className="h-6 w-6 accent-[var(--color-club)]" />
-          <span className="font-semibold">সাইটে প্রকাশ করুন</span>
+          <span className="font-semibold">Publish on the site</span>
         </label>
 
         {state.error && <Notice tone="blood">{state.error}</Notice>}
         {state.ok && <Notice tone="go">{state.ok}</Notice>}
         <div className="flex flex-wrap items-center gap-3">
           <Button tone="blood" type="submit" name="intent" value="save" disabled={pending} className="flex-1 bg-club hover:bg-[#9a3412]">
-            {pending ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}
+            {pending ? 'Saving…' : 'Save'}
           </Button>
-          {c?.is_published && <Link href={`/campaigns/${c.slug}`} className="underline underline-offset-4">সাইটে দেখুন</Link>}
+          {c?.is_published && <Link href={`/campaigns/${c.slug}`} className="underline underline-offset-4">View on site</Link>}
         </div>
       </form>
 
       {c && (
         <section className="grid gap-3 rounded-xl bg-sheet p-4">
-          <h2 className="text-lg font-bold">ছবি ({photos.length})</h2>
+          <h2 className="text-lg font-bold">Photos ({photos.length})</h2>
           <ImageUpload
-            folder="photos" multiple label="ফোন থেকে ছবি যোগ করুন"
+            folder="photos" multiple label="Add photos from your phone"
             onUploaded={async (paths) => { setPhotoMsg(await addPhotos(c.id, paths)); router.refresh() }}
           />
           {photoMsg.error && <Notice tone="blood">{photoMsg.error}</Notice>}
@@ -117,7 +117,7 @@ export function CampaignEditor({ campaign: c, photos }: { campaign: Campaign | n
                   type="button" className="text-sm text-blood underline"
                   onClick={async () => { setPhotoMsg(await deletePhoto(p.id, p.path)); router.refresh() }}
                 >
-                  সরান
+                  Remove
                 </button>
               </li>
             ))}

@@ -286,7 +286,7 @@
       // Copy the same template into the hosted project's Auth > Email Templates > Magic Link.
       "template": {
         "magic_link": {
-          "subject": "UIUSSC লগইন কোড",
+          "subject": "Your UIUSSC login code",
           "content_path": "./supabase/templates/magic_link.html"
         }
       },

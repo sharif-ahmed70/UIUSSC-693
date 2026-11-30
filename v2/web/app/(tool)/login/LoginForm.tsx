@@ -15,7 +15,7 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       {state.checked && <input type="hidden" name="checked" value={state.checked} />}
       {state.step === 'email' ? (
-        <Field label="UIU ইমেইল" hint="যেমন: name2620001@bscse.uiu.ac.bd বা @bba.uiu.ac.bd। পাসওয়ার্ড লাগবে না।">
+        <Field label="Email" hint="For the blood service, use your UIU email, e.g. name2620001@bscse.uiu.ac.bd or @bba.uiu.ac.bd.">
           <input
             id="email" name="email" type="text" inputMode="email" autoComplete="email" autoCapitalize="none"
             spellCheck={false} required
@@ -25,7 +25,7 @@ export function LoginForm({ next }: { next: string }) {
       ) : (
         <>
           {state.info && <Notice tone="go">{state.info}</Notice>}
-          <Field label="ইমেইলে আসা কোড">
+          <Field label="Code from your email">
             <input
               id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6}
               required autoFocus className={`${inputClass} text-center text-2xl tracking-[0.4em] tabular`}
@@ -35,10 +35,10 @@ export function LoginForm({ next }: { next: string }) {
       )}
       {state.error && <Notice tone="blood">{state.error}</Notice>}
       <Button tone="blood" type="submit" disabled={pending}>
-        {pending ? 'একটু অপেক্ষা করুন…' : state.step === 'email' ? 'কোড পাঠান' : 'লগইন করুন'}
+        {pending ? 'Please wait…' : state.step === 'email' ? 'Send code' : 'Log in'}
       </Button>
       {state.step === 'code' && (
-        <Button tone="quiet" type="submit" name="intent" value="back" formNoValidate>অন্য ইমেইল দিন</Button>
+        <Button tone="quiet" type="submit" name="intent" value="back" formNoValidate>Use a different email</Button>
       )}
     </form>
   )

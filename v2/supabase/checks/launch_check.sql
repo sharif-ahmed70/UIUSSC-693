@@ -16,11 +16,12 @@ select * from (values
     not exists (select 1 from private.donor_contacts where phone_e164 like '+88010%'),
     '+88010 দিয়ে শুরু নম্বর শুধু পরীক্ষার ডোনারের।'),
   ('no example content',
-    not exists (select 1 from public.campaigns where title || summary || location ilike '%উদাহরণ%')
-    and not exists (select 1 from public.updates where title || body ilike '%উদাহরণ%')
-    and not exists (select 1 from site where v ilike '%উদাহরণ%' or v ilike '%example.com%')
-    and not exists (select 1 from public.hospitals where name ilike '%উদাহরণ%'),
-    '"উদাহরণ" বা example.com লেখা কোথাও থাকা চলবে না।'),
+    not exists (select 1 from public.campaigns where title || summary || location ~* '(example|উদাহরণ)')
+    and not exists (select 1 from public.updates where title || body ~* '(example|উদাহরণ)')
+    and not exists (select 1 from site where v ~* '(example|উদাহরণ)')
+    and not exists (select 1 from public.hospitals where name ~* '(example|উদাহরণ)')
+    and not exists (select 1 from public.committee_members where name ~* '(example|উদাহরণ)'),
+    '"Example" বা "উদাহরণ" লেখা কোথাও থাকা চলবে না।'),
 
   -- The public site.
   ('club phone or Facebook set',

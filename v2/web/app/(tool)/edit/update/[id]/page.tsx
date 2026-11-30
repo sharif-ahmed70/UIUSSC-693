@@ -13,7 +13,7 @@ export default async function EditUpdate({ params, searchParams }: {
   const { id } = await params
   const { saved, campaign } = await searchParams
   const { supabase, isEditor } = await requireEditor(`/edit/update/${id}`)
-  if (!isEditor) return <Notice tone="blood">এই পাতা শুধু ক্লাবের কনটেন্ট সম্পাদকের জন্য।</Notice>
+  if (!isEditor) return <Notice tone="blood">This page is for the club’s content editors only.</Notice>
 
   const { data: campaigns } = await supabase.from('campaigns').select('id, title').order('starts_on', { ascending: false })
   let update: Update | null = null
@@ -25,9 +25,9 @@ export default async function EditUpdate({ params, searchParams }: {
 
   return (
     <section className="grid gap-5">
-      <Link href="/edit" className="text-[15px] underline underline-offset-4">সম্পাদনার তালিকা</Link>
-      <h1 className="text-2xl font-bold">{update ? 'আপডেট সম্পাদনা' : 'নতুন আপডেট'}</h1>
-      {saved && <Notice tone="go">সংরক্ষণ হয়েছে।</Notice>}
+      <Link href="/edit" className="text-[15px] underline underline-offset-4">← Editor home</Link>
+      <h1 className="text-2xl font-bold">{update ? 'Edit update' : 'New update'}</h1>
+      {saved && <Notice tone="go">Saved.</Notice>}
       <UpdateEditor update={update} campaigns={(campaigns ?? []) as { id: string; title: string }[]} defaultCampaign={campaign} />
     </section>
   )

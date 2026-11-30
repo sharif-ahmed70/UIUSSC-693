@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { supabaseBrowser } from '@/lib/supabase/browser'
 import { mediaUrl } from '@/lib/media'
-import { bn } from '@/lib/blood/text'
+import { num } from '@/lib/blood/text'
 
 // Shrinks a phone photo to at most 1600px on the long side and re-encodes it as WebP.
 async function toWebp(file: File, max = 1600): Promise<Blob> {
@@ -36,7 +36,7 @@ export function ImageUpload({
     const paths: string[] = []
     try {
       for (const [i, file] of [...files].entries()) {
-        setStatus(`ছবি ${bn(i + 1)}/${bn(files.length)} ছোট করে আপলোড হচ্ছে…`)
+        setStatus(`Resizing and uploading photo ${num(i + 1)} of ${num(files.length)}…`)
         const blob = await toWebp(file)
         const path = `${folder}/${crypto.randomUUID()}.webp`
         const { error } = await supabase.storage.from('media').upload(path, blob, { contentType: 'image/webp' })
@@ -44,9 +44,9 @@ export function ImageUpload({
         paths.push(path)
       }
       await onUploaded(paths)
-      setStatus(`${bn(paths.length)}টি ছবি যোগ হয়েছে।`)
+      setStatus(`${num(paths.length)} ${paths.length === 1 ? 'photo' : 'photos'} added.`)
     } catch {
-      setStatus('ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন। শুধু JPG, PNG বা WebP ছবি চলবে।')
+      setStatus('Upload failed. Check your internet and try again. Only JPG, PNG or WebP photos work.')
     } finally {
       setBusy(false)
     }

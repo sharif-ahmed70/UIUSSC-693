@@ -24,7 +24,7 @@
   ```
 
 - [ ] **Authentication > URL Configuration**: Site URL দিন সাইটের আসল ঠিকানা (যেমন `https://uiussc.org`)। Redirect URLs-এ সেটাই দিন।
-- [ ] **Authentication > Email Templates > Magic Link**: `v2/supabase/templates/magic_link.html`-এর পুরো লেখা বসান। Subject দিন "UIUSSC লগইন কোড"। এটা না করলে ইমেইলে কোড যাবে না, শুধু লিংক যাবে।
+- [ ] **Authentication > Email Templates > Magic Link**: `v2/supabase/templates/magic_link.html`-এর পুরো লেখা বসান। Subject দিন "Your UIUSSC login code"। এটা না করলে ইমেইলে কোড যাবে না, শুধু লিংক যাবে।
 - [ ] **Authentication > Providers > Email**: OTP-র মেয়াদ ৬০০ সেকেন্ড (১০ মিনিট) করুন।
 - [ ] **Authentication > SMTP Settings**: নিজস্ব SMTP বসাতেই হবে। Supabase-এর নিজের মেইল শুধু প্রজেক্ট টিমের ঠিকানায় যায়, আর ঘণ্টায় মাত্র কয়েকটা। Brevo বা Resend-এর ফ্রি প্ল্যানই যথেষ্ট। Sender হিসেবে ক্লাবের ঠিকানা দিন।
 - [ ] **Project Settings > API Keys** থেকে Project URL আর publishable key কপি করুন (পরের ধাপে লাগবে)। secret বা service_role key কোথাও বসাবেন না, লাগে না।

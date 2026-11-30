@@ -13,17 +13,17 @@ export default async function NewRequestPage() {
 
   const { data } = await supabase
     .from('hospitals')
-    .select('id, name, areas(name_bn)')
+    .select('id, name, areas(name_en)')
     .order('name')
   const hospitals = (data ?? []).map((h) => ({
     id: h.id as string,
     name: h.name as string,
-    area_bn: (h.areas as unknown as { name_bn: string } | null)?.name_bn ?? '',
+    area: (h.areas as unknown as { name_en: string } | null)?.name_en ?? '',
   }))
 
   return (
     <section className="grid gap-5">
-      <h1 className="text-2xl font-bold">নতুন রিকোয়েস্ট</h1>
+      <h1 className="text-3xl font-bold">New request</h1>
       <RequestForm hospitals={hospitals} />
     </section>
   )

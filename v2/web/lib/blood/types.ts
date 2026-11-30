@@ -33,14 +33,14 @@ export type Snapshot = {
     status: 'open' | 'fulfilled' | 'closed_elsewhere' | 'cancelled' | 'expired'
     hospital: string
     area_id: string
-    areas: { id: string; name_bn: string; added_by: string }[]
+    areas: { id: string; name: string; added_by: string }[]
     help_requested_at: string | null
     close_reason: string | null
   }
   progress: { agreed: number; donated: number; still_needed: number }
   quota: { daily_limit: number; daily_used: number; monthly_limit: number; monthly_used: number }
   next_reveal: { allowed: boolean; reason: string | null }
-  nearby_areas: { id: string; name_bn: string }[]
+  nearby_areas: { id: string; name: string }[]
   cards: Card[]
 }
 

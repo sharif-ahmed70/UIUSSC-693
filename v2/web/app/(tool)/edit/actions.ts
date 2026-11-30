@@ -9,10 +9,10 @@ export type EditState = { error?: string; ok?: string }
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 
 function dbError(e: { code?: string; message?: string }): string {
-  if (e.code === '23505') return 'এই লিংকের নাম আগেই ব্যবহার হয়েছে। অন্য একটি দিন।'
-  if (e.code === '23514') return 'কিছু ঘর ঠিক নেই: লিংকের নাম শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর হাইফেন, শেষ তারিখ শুরুর পরে, আর লেখা খুব ছোট বা বড় নয়।'
-  if (e.code === '42501') return 'এটা করার অনুমতি আপনার নেই। ক্লাবের অ্যাডমিনকে সম্পাদক ভূমিকা দিতে বলুন।'
-  return 'সংরক্ষণ হয়নি। আবার চেষ্টা করুন।'
+  if (e.code === '23505') return 'This link name is already used. Choose another.'
+  if (e.code === '23514') return 'Some fields are not right: the link name may only use lowercase letters, numbers and hyphens, the end date must be after the start, and texts must not be too short or too long.'
+  if (e.code === '42501') return 'You don’t have permission to do this. Ask a club admin for the editor role.'
+  return 'Not saved. Please try again.'
 }
 
 function list<T>(form: FormData, build: (i: number) => T | null): T[] {
@@ -49,8 +49,8 @@ export async function saveCampaign(_prev: EditState, form: FormData): Promise<Ed
   revalidatePath('/', 'layout')
   if (!id) redirect(`/edit/campaign/${res.data.id}?saved=1`)
   return {
-    ok: intent === 'complete' ? 'ক্যাম্পেইন সম্পন্ন হিসেবে প্রকাশিত। একই লিংকে এখন ফলাফল দেখাচ্ছে।'
-      : row.is_published ? 'সংরক্ষণ হয়েছে, সাইটে প্রকাশিত।' : 'খসড়া হিসেবে সংরক্ষণ হয়েছে, সাইটে দেখাচ্ছে না।',
+    ok: intent === 'complete' ? 'Campaign published as completed. The same link now shows the results.'
+      : row.is_published ? 'Saved and published on the site.' : 'Saved as a draft. Not shown on the site.',
   }
 }
 
@@ -59,7 +59,7 @@ export async function addPhotos(campaignId: string, paths: string[]): Promise<Ed
   const { error } = await supabase.from('photos').insert(paths.map((path, i) => ({ campaign_id: campaignId, path, sort: i })))
   if (error) return { error: dbError(error) }
   revalidatePath('/', 'layout')
-  return { ok: 'ছবি যোগ হয়েছে।' }
+  return { ok: 'Photos added.' }
 }
 
 export async function deletePhoto(id: string, path: string): Promise<EditState> {
@@ -68,7 +68,7 @@ export async function deletePhoto(id: string, path: string): Promise<EditState> 
   if (error) return { error: dbError(error) }
   await supabase.storage.from('media').remove([path])
   revalidatePath('/', 'layout')
-  return { ok: 'ছবি সরানো হয়েছে।' }
+  return { ok: 'Photo removed.' }
 }
 
 export async function saveUpdate(_prev: EditState, form: FormData): Promise<EditState> {
@@ -90,7 +90,7 @@ export async function saveUpdate(_prev: EditState, form: FormData): Promise<Edit
   if (res.error) return { error: dbError(res.error) }
   revalidatePath('/', 'layout')
   if (!id) redirect(`/edit/update/${res.data.id}?saved=1`)
-  return { ok: row.is_published ? 'সংরক্ষণ হয়েছে, সাইটে প্রকাশিত।' : 'খসড়া হিসেবে সংরক্ষণ হয়েছে।' }
+  return { ok: row.is_published ? 'Saved and published on the site.' : 'Saved as a draft.' }
 }
 
 export async function deleteUpdate(form: FormData) {
@@ -110,7 +110,7 @@ export async function saveSettings(_prev: EditState, form: FormData): Promise<Ed
   if (up.error) return { error: dbError(up.error) }
   if (drop.length) await supabase.from('site_settings').delete().in('key', drop)
   revalidatePath('/', 'layout')
-  return { ok: 'সাইটের তথ্য সংরক্ষণ হয়েছে।' }
+  return { ok: 'Site details saved.' }
 }
 
 export async function addMember(_prev: EditState, form: FormData): Promise<EditState> {
@@ -120,7 +120,7 @@ export async function addMember(_prev: EditState, form: FormData): Promise<EditS
   })
   if (error) return { error: dbError(error) }
   revalidatePath('/', 'layout')
-  return { ok: 'কমিটিতে যোগ হয়েছে।' }
+  return { ok: 'Added to the committee.' }
 }
 
 export async function deleteMember(form: FormData) {

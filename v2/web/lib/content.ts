@@ -1,5 +1,4 @@
 import { supabaseServer } from '@/lib/supabase/server'
-import { bn } from '@/lib/blood/text'
 
 export type Way = { title: string; detail: string; link?: string }
 export type Result = { value: string; label: string }
@@ -55,30 +54,31 @@ export function campaignStatus(c: Pick<Campaign, 'starts_on' | 'ends_on' | 'comp
   return 'running'
 }
 
-export const statusBn: Record<CampaignStatus, string> = {
-  running: 'চলছে',
-  upcoming: 'আসছে',
-  ended: 'শেষ হয়েছে, ফলাফল শিগগির',
-  completed: 'সম্পন্ন',
+export const statusText: Record<CampaignStatus, string> = {
+  running: 'Running now',
+  upcoming: 'Coming up',
+  ended: 'Ended, results soon',
+  completed: 'Completed',
 }
 
-const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
+const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const dateYearFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-// "2026-12-01" → "১ ডিসেম্বর" (with the year only when it is not this year)
-export function dateBn(d: string) {
-  const [y, m, day] = d.slice(0, 10).split('-').map(Number)
+// "2026-12-01" → "1 December" (with the year only when it is not this year)
+export function formatDate(d: string) {
+  const day = new Date(`${d.slice(0, 10)}T00:00:00Z`)
   const thisYear = Number(todayDhaka().slice(0, 4))
-  return `${bn(day)} ${monthsBn[m - 1]}${y !== thisYear ? ` ${bn(y)}` : ''}`
+  return (day.getUTCFullYear() === thisYear ? dateFmt : dateYearFmt).format(day)
 }
 
-export function rangeBn(a: string, b: string) {
-  return a === b ? dateBn(a) : `${dateBn(a)} থেকে ${dateBn(b)}`
+export function formatRange(a: string, b: string) {
+  return a === b ? formatDate(a) : `${formatDate(a)} – ${formatDate(b)}`
 }
 
-export function daysLeftBn(ends_on: string) {
+export function daysLeft(ends_on: string) {
   const ms = new Date(`${ends_on}T23:59:59+06:00`).getTime() - Date.now()
   const days = Math.max(0, Math.ceil(ms / 86_400_000))
-  return days <= 1 ? 'আজই শেষ দিন' : `আর ${bn(days)} দিন`
+  return days <= 1 ? 'Last day today' : `${days} days left`
 }
 
 export async function getSettings(): Promise<Settings> {

@@ -13,7 +13,7 @@ export default async function EditCampaign({ params, searchParams }: {
   const { id } = await params
   const { saved } = await searchParams
   const { supabase, isEditor } = await requireEditor(`/edit/campaign/${id}`)
-  if (!isEditor) return <Notice tone="blood">এই পাতা শুধু ক্লাবের কনটেন্ট সম্পাদকের জন্য।</Notice>
+  if (!isEditor) return <Notice tone="blood">This page is for the club’s content editors only.</Notice>
 
   let campaign: Campaign | null = null
   let photos: Photo[] = []
@@ -29,9 +29,9 @@ export default async function EditCampaign({ params, searchParams }: {
 
   return (
     <section className="grid gap-5">
-      <Link href="/edit" className="text-[15px] underline underline-offset-4">সম্পাদনার তালিকা</Link>
-      <h1 className="text-2xl font-bold">{campaign ? 'ক্যাম্পেইন সম্পাদনা' : 'নতুন ক্যাম্পেইন'}</h1>
-      {saved && <Notice tone="go">সংরক্ষণ হয়েছে।</Notice>}
+      <Link href="/edit" className="text-[15px] underline underline-offset-4">← Editor home</Link>
+      <h1 className="text-2xl font-bold">{campaign ? 'Edit campaign' : 'New campaign'}</h1>
+      {saved && <Notice tone="go">Saved.</Notice>}
       <CampaignEditor campaign={campaign} photos={photos} />
     </section>
   )
