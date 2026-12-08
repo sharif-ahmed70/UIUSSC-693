@@ -141,7 +141,7 @@ select throws_ok($$ select public.verify_student_by_email('Someone', '2021000001
   'P0001', 'STUDENT_ID_IN_USE', 'One student ID cannot back two accounts');
 
 select tests.as_user('a0000000-0000-4000-8000-00000000000c');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06', 'surgery', 'family') $$,
   '42501', 'NOT_VERIFIED', 'Unverified student cannot request numbers');
 
 select tests.as_user('a0000000-0000-4000-8000-00000000000b');
@@ -182,18 +182,18 @@ set local role authenticated;
 -- 10:00 A requests
 select tests.at('2026-12-01 10:00:00+06');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
-select lives_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
+select lives_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06', 'surgery', 'family') $$,
   '10:00 A creates a request');
 select is(tests.card_donors('a0000000-0000-4000-8000-00000000000a'), 'D1,D2,D3',
   'A gets three cards: never-shared first, then longest unshared; mismatches excluded');
 select ok(position('+880' in public.get_my_request(null)::text) = 0, 'Card list contains no phone number');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 16:00+06', 'surgery', 'family') $$,
   'P0001', 'ONE_OPEN_REQUEST', 'A cannot open a second request to bypass limits');
 
 -- 10:02 B requests
 select tests.at('2026-12-01 10:02:00+06');
 select tests.as_user('a0000000-0000-4000-8000-00000000000b');
-select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 2'), '2026-12-01 18:00+06');
+select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 2'), '2026-12-01 18:00+06', 'surgery', 'family');
 select is(tests.card_donors('a0000000-0000-4000-8000-00000000000b'), 'D4,D1,D2',
   'B sees D4 first because D1-D3 are already on A''s cards; cards do not lock anyone');
 
@@ -292,7 +292,7 @@ select ok((public.get_my_request(null) -> 'nearby_areas')::text like '%Pallabi%'
 
 -- Another student at 10:21 sees nobody: D1 resting, D2 paused, D3 and D4 held
 select tests.as_user('a0000000-0000-4000-8000-000000000010');
-select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 20:00+06');
+select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-01 20:00+06', 'surgery', 'family');
 select is(tests.card_donors('a0000000-0000-4000-8000-000000000010'), '', 'N gets no card while every donor is busy or resting');
 
 -- 10:22 A asks for help (no need to exhaust five numbers)
@@ -365,7 +365,7 @@ from generate_series(1, 16) i;
 set local role authenticated;
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
 select tests.at('2026-12-03 09:59:00+06');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06', 'surgery', 'family');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 6, '2026-12-03 10:00+06'), 'no_card:daily_limit:6',
   'Five numbers per 24 h, then the next card is locked');
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
@@ -375,7 +375,7 @@ select is(public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-0000
 
 select tests.at('2026-12-03 10:30:00+06');
 select public.close_blood_request(tests.req_of('a0000000-0000-4000-8000-00000000000f'), 'no_longer_needed');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-03 20:00+06', 'surgery', 'family');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 1, '2026-12-03 10:31+06'), 'no_card:daily_limit:1',
   'A new request does not reset the limit');
 
@@ -392,7 +392,7 @@ select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 4, '2026-12-03 11:
 select tests.as_user('a0000000-0000-4000-8000-00000000000f');
 select tests.at('2026-12-04 12:00:00+06');
 select public.close_blood_request(tests.req_of('a0000000-0000-4000-8000-00000000000f'), 'no_longer_needed');
-select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-04 20:00+06');
+select public.create_blood_request('O+', 'whole_blood', 1, tests.hospital('Example Hospital 5'), '2026-12-04 20:00+06', 'surgery', 'family');
 select is(tests.cycle('a0000000-0000-4000-8000-00000000000f', 5, '2026-12-04 12:01+06'), 'no_card:monthly_limit:5',
   'Next day: the 30-day cap of 12 distinct numbers stops harvesting');
 
@@ -406,7 +406,7 @@ update private.donors set last_shared_at = '2026-11-20 10:00+06' where first_nam
 set local role authenticated;
 select tests.as_user('a0000000-0000-4000-8000-000000000010');
 select tests.at('2026-12-04 13:00:00+06');
-select is((public.create_blood_request('A-', 'platelets', 3, tests.hospital('Example Hospital 3'), '2026-12-04 22:00+06')
+select is((public.create_blood_request('A-', 'platelets', 3, tests.hospital('Example Hospital 3'), '2026-12-04 22:00+06', 'surgery', 'family')
            -> 'quota' ->> 'daily_limit')::integer, 9, 'Three units raise the 24 h limit to 9');
 select is(public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000010'),
                                       tests.card('a0000000-0000-4000-8000-000000000010', 'F1')) ->> 'status', 'ok', 'Open F1');
@@ -425,15 +425,15 @@ select private.add_donor('G1', 'O-', '01000000501', null, array['badda'], null, 
 set local role authenticated;
 select tests.at('2026-12-05 10:00:00+06');
 select tests.as_user('a0000000-0000-4000-8000-000000000021');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06', 'surgery', 'family');
 select is(tests.cycle('a0000000-0000-4000-8000-000000000021', 1, '2026-12-05 10:01+06'), 'ok:1', 'R1 reaches G1');
 select tests.as_user('a0000000-0000-4000-8000-000000000022');
 select tests.at('2026-12-05 10:30:00+06');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06', 'surgery', 'family');
 select is(tests.cycle('a0000000-0000-4000-8000-000000000022', 1, '2026-12-05 10:31+06'), 'ok:1', 'R2 reaches G1');
 select tests.as_user('a0000000-0000-4000-8000-000000000023');
 select tests.at('2026-12-05 11:00:00+06');
-select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06');
+select public.create_blood_request('O-', 'whole_blood', 1, tests.hospital('Example Hospital 4'), '2026-12-05 20:00+06', 'surgery', 'family');
 select is(tests.card_donors('a0000000-0000-4000-8000-000000000023'), '', 'A third student this week does not get G1');
 select is(public.get_my_request(null) -> 'next_reveal' ->> 'reason', 'no_available_donor', 'R3 is told nobody is available');
 
@@ -496,7 +496,7 @@ select tests.as_user('a0000000-0000-4000-8000-000000000011');
 select throws_ok($$ select public.verify_student_by_email('Test Person', '0112620099', '01000000999') $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no new verification');
 select tests.as_user('a0000000-0000-4000-8000-00000000000a');
-select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-02 16:00+06') $$,
+select throws_ok($$ select public.create_blood_request('B+', 'whole_blood', 1, tests.hospital('Example Hospital 1'), '2026-12-02 16:00+06', 'surgery', 'family') $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no new request');
 select throws_ok($$ select public.reveal_donor_contact(gen_random_uuid(), gen_random_uuid()) $$,
   '42501', 'SERVICE_CLOSED', 'Closed: no number is revealed');
@@ -508,6 +508,113 @@ update private.settings set value = 'true' where key = 'blood_self_service_open'
 set local role anon;
 select is(public.blood_service_open(), true, 'Open again after one update');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Phase 1: request details, search steps, two-report rule, self-registration, reviews
+-- AB- at Example Hospital 3 (Shahbag). Shahbag's neighbours are Dhanmondi and Mohakhali.
+-- ---------------------------------------------------------------------------
+select tests.at('2026-12-20 10:00:00+06');
+select private.add_donor('P1', 'AB-', '01000009301', null, array['shahbag'], null, true, true, 'fictional_seed');
+select private.add_donor('P2', 'AB-', '01000009302', null, array['dhanmondi'], null, true, true, 'fictional_seed');
+select private.add_donor('P3', 'AB-', '01000009303', null, array['uttara'], null, true, true, 'fictional_seed');
+select tests.add_user('a0000000-0000-4000-8000-000000000031', 'p1@bscse.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000032', 'q1@bba.uiu.ac.bd');
+select tests.add_user('a0000000-0000-4000-8000-000000000033', 'selfie@gmail.com');
+
+set local role authenticated;
+select tests.as_user('a0000000-0000-4000-8000-000000000031');
+select public.verify_student_by_email('Student P', '2021000031', '01000000031');
+select throws_ok($$ select public.create_blood_request('AB-', 'whole_blood', 1, tests.hospital('Example Hospital 3'), '2026-12-20 18:00+06', null, null) $$,
+  '22023', 'REQUEST_DETAILS_REQUIRED', 'A request needs the reason and relation to the patient');
+select throws_ok($$ select public.create_blood_request('AB-', 'whole_blood', 1, tests.hospital('Example Hospital 3'), '2026-12-20 18:00+06', 'surgery', 'family', '12345') $$,
+  '22023', 'INVALID_PHONE', 'A wrong attendant phone is rejected');
+select is(public.create_blood_request('AB-', 'whole_blood', 1, tests.hospital('Example Hospital 3'), '2026-12-20 18:00+06',
+          'surgery', 'family', '01000009777', 'Ward 5') -> 'search' ->> 'level', 'hospital', 'Search starts in the hospital area');
+select is(tests.card_donors('a0000000-0000-4000-8000-000000000031'), 'P1', 'Only the Shahbag donor is offered first');
+select ok(position('+880' in public.get_my_request(null)::text) = 0, 'The student''s view holds no phone, not even the attendant''s');
+select is((public.get_my_request(null) -> 'search' ->> 'can_expand')::boolean, false, 'Cannot widen while a donor is still free');
+select throws_ok($$ select public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000031')) $$,
+  'P0001', 'DONORS_STILL_AVAILABLE', 'Widening is refused while cards are unused');
+select throws_ok($$ select public.add_nearby_area(tests.req_of('a0000000-0000-4000-8000-000000000031'), 'dhanmondi') $$,
+  'P0001', 'DONORS_STILL_AVAILABLE', 'Single nearby areas follow the same rule');
+
+select public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000031'), tests.card('a0000000-0000-4000-8000-000000000031', 'P1'));
+select public.report_contact_outcome(tests.reveal_of('a0000000-0000-4000-8000-000000000031', 'P1'), 'not_today');
+select is((public.get_my_request(null) -> 'search' ->> 'can_expand')::boolean, true, 'After the last free donor says no, widening opens');
+select is(public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000031')) -> 'search' ->> 'level', 'nearby', 'Step 2: nearby areas');
+select is(tests.card_donors('a0000000-0000-4000-8000-000000000031'), 'P1,P2', 'The Dhanmondi donor appears, Uttara does not');
+
+select public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000031'), tests.card('a0000000-0000-4000-8000-000000000031', 'P2'));
+select public.report_contact_outcome(tests.reveal_of('a0000000-0000-4000-8000-000000000031', 'P2'), 'wrong_number');
+reset role;
+select is((select phone_status from private.donor_contacts where donor_id = tests.donor('P2')), 'ok',
+  'One "wrong number" report does not hide an imported donor');
+select ok((select low_priority_until > private.now() from private.donors where id = tests.donor('P2')), '…but moves them to the back');
+select is((select count(*)::integer from private.review_items where donor_id = tests.donor('P2') and kind = 'wrong_number' and status = 'open'), 1,
+  '…and opens a review');
+set local role authenticated;
+select tests.as_user('a0000000-0000-4000-8000-000000000031');
+select is(public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000031')) -> 'search' ->> 'level', 'city', 'Step 3: all of Dhaka');
+select ok(position('P3' in tests.card_donors('a0000000-0000-4000-8000-000000000031')) > 0, 'The Uttara donor appears city-wide');
+select throws_ok($$ select public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000031')) $$,
+  'P0001', 'ALREADY_CITY_WIDE', 'There is no step after the whole city');
+
+-- Coordinator sees the request details, including the attendant's phone.
+select tests.as_user('a0000000-0000-4000-8000-00000000000e');
+select is(public.coord_request_timeline(tests.req_of('a0000000-0000-4000-8000-000000000031')) -> 'details' ->> 'attendant_phone',
+  '+8801000009777', 'Coordinator sees the attendant''s phone');
+select is(public.coord_request_timeline(tests.req_of('a0000000-0000-4000-8000-000000000031')) -> 'details' ->> 'reason',
+  'surgery', 'Coordinator sees why blood is needed');
+
+-- Self-registration
+select tests.as_user('a0000000-0000-4000-8000-000000000033');
+select throws_ok($$ select public.register_as_donor('Selfie', 'AB-', '01000009888', array['uttara'], null, false) $$,
+  '22023', 'CONSENT_REQUIRED', 'Registering needs explicit consent');
+select throws_ok($$ select public.register_as_donor('Selfie', 'AB-', '01000009888', '{}', null, true) $$,
+  '22023', 'AREAS_REQUIRED', 'Registering needs at least one area');
+select throws_ok($$ select public.register_as_donor('Selfie', 'AB-', '01000009301', array['uttara'], null, true) $$,
+  '23505', 'DUPLICATE_PHONE', 'A number already on the list cannot be registered again');
+select is(public.register_as_donor('Selfie', 'AB-', '01000009888', array['uttara'], null, true) ->> 'existing', 'false',
+  'A donor can register themselves');
+select is(public.register_as_donor('Other', 'O+', '01000009889', array['badda'], null, true) ->> 'existing', 'true',
+  'One account registers one donor; a second try returns the same donor');
+select is(public.my_donor_link() ->> 'registered', 'true', 'The donor can get their personal link again');
+select ok(public.donor_portal(public.my_donor_link() ->> 'token') ->> 'first_name' = 'Selfie', 'The link opens the donor page');
+
+-- A second student reports P2 as a wrong number: now hidden. The unreached self-registered number is hidden on the first report.
+select tests.as_user('a0000000-0000-4000-8000-000000000032');
+select public.verify_student_by_email('Student Q', '2021000032', '01000000032');
+select public.create_blood_request('AB-', 'whole_blood', 1, tests.hospital('Example Hospital 3'), '2026-12-20 19:00+06', 'accident', 'friend');
+select public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000032'));
+select public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000032'), tests.card('a0000000-0000-4000-8000-000000000032', 'P2'));
+select public.report_contact_outcome(tests.reveal_of('a0000000-0000-4000-8000-000000000032', 'P2'), 'wrong_number');
+select public.expand_search(tests.req_of('a0000000-0000-4000-8000-000000000032'));
+select public.reveal_donor_contact(tests.req_of('a0000000-0000-4000-8000-000000000032'), tests.card('a0000000-0000-4000-8000-000000000032', 'Selfie'));
+select public.report_contact_outcome(tests.reveal_of('a0000000-0000-4000-8000-000000000032', 'Selfie'), 'wrong_number');
+reset role;
+select is((select phone_status from private.donor_contacts where donor_id = tests.donor('P2')), 'reported_wrong',
+  'Two different students reporting "wrong number" hide the number');
+select is((select phone_status from private.donor_contacts where donor_id = tests.donor('Selfie')), 'reported_wrong',
+  'An unreached self-registered number is hidden on the first report');
+
+-- Reviews: a coordinator checks P2 and restores them.
+create function tests.review_id(p_name text) returns uuid language sql security definer as $$
+  select id from private.review_items where donor_id = tests.donor(p_name) and status = 'open' and kind = 'wrong_number'
+$$;
+grant execute on function tests.review_id(text) to authenticated;
+set local role authenticated;
+select tests.as_user('a0000000-0000-4000-8000-000000000031');
+select throws_ok($$ select public.coord_resolve_review(gen_random_uuid(), 'dismiss') $$, '42501', 'NOT_AUTHORIZED',
+  'Students cannot close review items');
+select tests.as_user('a0000000-0000-4000-8000-00000000000e');
+select ok(public.coord_review_contact(tests.review_id('P2')) ->> 'phone' is not null,
+  'Coordinator can see a reported donor''s number to check it');
+select lives_ok($$ select public.coord_resolve_review(tests.review_id('P2'), 'confirm_ok', 'Called, number is right') $$,
+  'Coordinator confirms the donor is fine');
+reset role;
+select is((select phone_status from private.donor_contacts where donor_id = tests.donor('P2')), 'ok', 'P2 is back on the list');
+select is((select count(*)::integer from private.review_items where donor_id = tests.donor('P2') and status = 'open' and kind = 'wrong_number'), 0,
+  'The review item is closed');
 
 select * from finish();
 rollback;

@@ -48,24 +48,28 @@ insert into public.hospitals (name, area_id) values
   ('Example Hospital 5', 'uttara')
 on conflict do nothing;
 
--- 40 fictional donors spread across groups and areas.
+-- Fictional donors: every blood group in every area (3 each), so a local test always finds cards.
+-- Each donor can also travel to one neighbouring area. Every tenth has not consented yet.
 select private.add_donor(
-  'Test-' || i,
-  (array['A+', 'B+', 'O+', 'AB+', 'A-', 'B-', 'O-', 'AB-'])[1 + (i % 8)],
-  '+88010' || lpad(i::text, 8, '0'),
+  'Test-' || n,
+  g.grp,
+  '+88010' || lpad(n::text, 8, '0'),
   null,
-  case i % 4
-    when 0 then array['mirpur', 'pallabi']
-    when 1 then array['badda', 'rampura', 'gulshan']
-    when 2 then array['shahbag', 'dhanmondi']
-    else array['uttara']
-  end,
-  case when i % 5 = 0 then current_date - 200 else null end,
-  i % 10 <> 9,           -- every tenth donor has not consented yet
+  array[a.id] || coalesce((select array_agg(nb.neighbor_id) from (
+      select neighbor_id from public.area_neighbors where area_id = a.id order by neighbor_id limit 1) nb), '{}'),
+  case when n % 5 = 0 then current_date - 200 when n % 7 = 0 then current_date - 30 else null end,
+  n % 10 <> 9,
   true,
   'fictional_seed'
 )
-from generate_series(1, 40) i;
+from (
+  select a.id, g.grp, k, row_number() over (order by a.id, g.grp, k) as n
+  from public.areas a
+  cross join unnest(array['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']) as g(grp)
+  cross join generate_series(1, 3) k
+) x
+join public.areas a on a.id = x.id
+join lateral (select x.grp) g on true;
 
 -- ---------------------------------------------------------------------------
 -- Example public content (local only; replace with real club content)
