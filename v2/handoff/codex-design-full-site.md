@@ -20,7 +20,7 @@ Act as a world-class senior product designer who designs first and foremost for 
 
 ### Who uses this, and where
 - **UIU students in Dhaka** (18–26), their families and the club's own volunteers. Many read Bangla first: the site is in English, so keep the English short and plain, with common words and one idea per sentence.
-- **Phones first, mostly Android**, including budget phones with 360px-wide screens, small storage and older browsers. Design at **360px** first; it must also work at 1280px.
+- **This is a website, not a phone app.** Design it as a full desktop website first (1440px wide is the main presentation), with a proper desktop layout: wide hero, multi-column sections, real navigation. Then make it fully responsive: many visitors arrive on budget Android phones (down to 360px), and it must work well there too.
 - **Mobile data that is slow, patchy or costly.** Pages must stay light and be usable before images load.
 - **Bright light and noisy places**: hospital corridors, rickshaws, campus. High contrast, large text and big tap targets matter more than subtle styling.
 - **Familiar patterns win.** People here use bKash, Nagad, Pathao, Foodpanda, Facebook and Messenger every day: clear step-by-step flows, one big button at the bottom, tap-to-call, short confirmations. Use what they already know.
@@ -43,7 +43,7 @@ The club wants the site to feel **modern, aesthetic, colourful and genuinely use
 - Motion must have a purpose, be short and smooth, never delay reading or tapping, and switch off under `prefers-reduced-motion`.
 - Fast on budget Android phones and slow data: keep pages light (prefer CSS over heavy images, lazy-load images, few font files).
 - Accessibility: AA contrast (including text on any coloured or gradient background), 48px tap targets, 15px+ body text, visible focus, labelled inputs.
-- **Self-critical.** Before finishing, compare each screen with the best apps and sites these students use daily. Would they find it modern and inviting? Can a first-time visitor understand it in 5 seconds and finish the task one-handed on a phone? If not, keep going.
+- **Self-critical.** Before finishing, compare each screen with the best apps and sites these students use daily. Would they find it modern and inviting? Can a first-time visitor understand it in 5 seconds and find what they need quickly on both desktop and phone? If not, keep going.
 
 ### The product
 UIUSSC is the social services club of United International University (Dhaka). The site has:
@@ -62,7 +62,7 @@ All visible copy is English.
 
 ### Deliverables and format
 - Self-contained static HTML mockups (Tailwind CDN `https://cdn.tailwindcss.com` or inline CSS), one file per screen, in the folders named in your run.
-- Show each screen at 360px wide; it must also look right at 1280px. Put all of a screen's states on the same page, stacked, each with a small grey label above it.
+- Show each screen as a desktop website at 1440px wide, and check it responsively at 768px and 390px. Put all of a screen's states on the same page, stacked, each with a small grey label above it.
 - Fictional sample content only: "Example Hospital 3", "Test Student", phones starting `010`, emails like `name2620001@bscse.uiu.ac.bd`.
 - Accessibility: tap targets at least 48px high, body text at least 15px, AA contrast, visible focus, labels on every input.
 - Blood actions get their own clearly distinct visual treatment; club actions another.
@@ -72,14 +72,14 @@ All visible copy is English.
 - Only add files under `v2/design/`. **Never edit `v2/web/` or `v2/supabase/`.** Another agent implements your designs.
 - Commit with a clear message. Running locally (IDE or CLI): commit on `v2/blood-foundation` and push to `origin`. Running as a cloud task: open a pull request into `v2/blood-foundation`.
 - Never commit secrets, `.env` files, real names, phone numbers or emails.
-- When done, reply with: the files you created, the commit or pull request link, and one 360px screenshot per screen.
+- When done, reply with: the files you created, the commit or pull request link, and a 1440px and a 390px screenshot per screen.
 
 ---
 
 ## Run 1A: three visual directions (the club picks one)
 
 Branch: keep working on `design/uiussc-public-mockups` (pull request #2).
-File: `v2/design/system/directions.html`, plus a 360px and a 1280px screenshot of each direction in `v2/design/screenshots/`.
+File: `v2/design/system/directions.html`, plus a 1440px and a 390px screenshot of each direction in `v2/design/screenshots/`.
 
 Create **three genuinely different directions of your own**: different in mood, colour, type and layout, not three variations of one idea. For each, show the same slice so they can be compared: header with logo and the blood-request action, home hero, one running-campaign card, the areas-of-service block, impact numbers, the main buttons (club, secondary, blood) with their motion, and the footer. Give each a name and a few lines on the idea and why it suits these users.
 
@@ -93,7 +93,7 @@ Folder: `v2/design/system/` and `v2/design/public/`
 
 1. `system/DESIGN.md` (max 2 pages) and `system/index.html` (a living style sheet):
    - Your colour, typography, spacing, shape, elevation and motion tokens, with names, roles and the reasoning behind them.
-   - Layout widths and grid for 360px and 1280px.
+   - Layout widths and grid for desktop (1440px), tablet (768px) and phone (390px).
    - Components with every state (default, hover, focus, disabled, loading, error): buttons (primary, secondary, blood, text link, and any others your system needs), inputs, select, checkbox and radio controls, form field with hint and error, notice (info, success, warning, error), status chip, card, page banner, section heading, empty state, header (desktop and the mobile menu open/closed with the always-visible "Request Blood" button), footer.
    - A short "rules" list another developer can follow without asking you.
 2. Public pages in `public/`, using the system:
