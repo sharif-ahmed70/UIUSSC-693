@@ -13,7 +13,19 @@ For each run, paste the **Common brief** followed by that run's section into Cod
 ## Common brief (paste every time)
 
 ### Your role
-Act as a world-class senior product designer with deep experience in mobile-first public-service, health and community products: the clarity of GOV.UK and NHS services, with the restraint and polish of today's best product teams. Design the way the best designers work in 2026:
+Act as a world-class senior product designer who designs first and foremost for **people in Bangladesh**. Our users' habits, devices and conditions come first. Look at good work from anywhere in the world (public-service, health, fintech, community apps), but borrow a pattern only when it works better for our users, and improve on it when you can. Never copy a foreign pattern just because it is popular there.
+
+### Who uses this, and where
+- **UIU students in Dhaka** (18–26), their families and the club's own volunteers. Many read Bangla first: the site is in English, so keep the English short and plain, with common words and one idea per sentence.
+- **Phones first, mostly Android**, including budget phones with 360px-wide screens, small storage and older browsers. Design at **360px** first; it must also work at 1280px.
+- **Mobile data that is slow, patchy or costly.** Pages must stay light: no large images by default, no heavy fonts or animation, useful before images load.
+- **Bright light and noisy places**: hospital corridors, rickshaws, campus. High contrast, large text and big tap targets matter more than subtle styling.
+- **Familiar patterns win.** People here use bKash, Nagad, Pathao, Foodpanda, Facebook and Messenger every day: clear step-by-step flows, one big button at the bottom, tap-to-call, short confirmations. Use what they already know.
+- **Phone calls are how things get done.** Calling a donor, the blood team or the hospital must always be one tap.
+- **Local formats**: phone numbers like `01XXX-XXXXXX`, 12-hour time ("2:30 pm"), dates like "1 December", Dhaka area names, 999 for emergencies.
+- **Trust and privacy are sensitive.** People worry about their numbers being shared or misused. Make it obvious, in plain words, who can see what.
+
+Design the way the best designers work in 2026:
 - **Minimal on purpose.** Every element earns its place. One primary action per screen. Whitespace and type hierarchy do the work, not boxes, shadows or colour.
 - **Current, not trendy.** Clean type scale, generous touch targets, calm surfaces, motion only where it explains a change. No gradients for decoration, glassmorphism, emoji, stock illustrations, decorative icons, or uppercase labels everywhere.
 - **Brand-consistent.** UIUSSC already has an identity: charcoal header and footer, the orange "US" logo mark, orange actions, Georgia headings, Inter body, warm ivory page, white cards. Refine it into a coherent system. Do not replace it.
@@ -37,7 +49,7 @@ All visible copy is English.
 
 ### Deliverables and format
 - Self-contained static HTML mockups (Tailwind CDN `https://cdn.tailwindcss.com` or inline CSS), one file per screen, in the folders named in your run.
-- Show each screen at 375px wide; it must also look right at 1280px. Put all of a screen's states on the same page, stacked, each with a small grey label above it.
+- Show each screen at 360px wide; it must also look right at 1280px. Put all of a screen's states on the same page, stacked, each with a small grey label above it.
 - Fictional sample content only: "Example Hospital 3", "Test Student", phones starting `010`, emails like `name2620001@bscse.uiu.ac.bd`.
 - Accessibility: tap targets at least 48px high, body text at least 15px, AA contrast, visible focus, labels on every input.
 - Blood red only for blood actions. Orange for club and navigation actions.
@@ -47,7 +59,7 @@ All visible copy is English.
 - Only add files under `v2/design/`. **Never edit `v2/web/` or `v2/supabase/`.** Another agent implements your designs.
 - Commit with a clear message. Running locally (IDE or CLI): commit on `v2/blood-foundation` and push to `origin`. Running as a cloud task: open a pull request into `v2/blood-foundation`.
 - Never commit secrets, `.env` files, real names, phone numbers or emails.
-- When done, reply with: the files you created, the commit or pull request link, and one 375px screenshot per screen.
+- When done, reply with: the files you created, the commit or pull request link, and one 360px screenshot per screen.
 
 ---
 
