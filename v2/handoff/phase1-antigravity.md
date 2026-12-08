@@ -1,6 +1,6 @@
 # Antigravity prompt: build blood service phase 1 screens
 
-Paste everything below the line into Antigravity. Run it **after** Codex has pushed the mockups to `v2/design/phase1/` (or its pull request into `v2/blood-foundation` is merged). If they are not there yet, build with the existing components and keep the layout simple.
+Paste everything below the line into Antigravity. Run it **after** Codex runs 2 and 3 (see `codex-design-full-site.md`) are on `v2/blood-foundation`: the mockups are in `v2/design/system/`, `v2/design/blood/` and `v2/design/tools/`. If they are not there yet, build with the existing components and keep the layout simple.
 
 ---
 
@@ -19,7 +19,7 @@ Login codes for local testing appear at http://127.0.0.1:54324 (Mailpit). Use on
 ## Hard rules
 - **Do not edit migrations 01–08 or the existing tests.** If you truly need a database change, add `v2/supabase/migrations/2026…09_….sql` plus pgTAP tests in `v2/supabase/tests/`, and explain why.
 - All data access goes through the RPCs below via `rpc()` in `lib/supabase/server.ts` from server actions. Never query `private.*`, never send a list of donor phones to the browser, never log phone numbers.
-- English copy. Reuse `components/ui.tsx` (Button tones: blood, club, dark, go, plain, quiet; Field; Notice; inputClass; GroupLabel) and the tokens in `app/globals.css`. Follow the mockups in `v2/design/phase1/` when present.
+- English copy. Reuse `components/ui.tsx` (Button tones: blood, club, dark, go, plain, quiet; Field; Notice; inputClass; GroupLabel) and the tokens in `app/globals.css`. Follow `v2/design/system/DESIGN.md` and the mockups in `v2/design/blood/` and `v2/design/tools/` when present.
 - Every new database error code gets a message in `errorMessages` in `lib/blood/text.ts`.
 - Do not commit secrets, `.env` files, real names, numbers or emails.
 - Before starting: `git pull origin v2/blood-foundation` so you have the mockups and the latest backend.
