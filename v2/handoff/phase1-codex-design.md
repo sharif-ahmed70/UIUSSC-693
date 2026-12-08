@@ -1,10 +1,24 @@
 # Codex prompt: design for blood service phase 1
 
-Paste everything below the line into Codex (connected to this repository, branch `v2/blood-foundation`).
+Paste everything below the line into Codex, connected to the GitHub repository `sharif-ahmed70/UIUSSC-693`, branch `v2/blood-foundation`.
 
 ---
 
-You are the product designer for UIUSSC, a university social services club website (Next.js + Tailwind 4). Your job is **design only**: produce static, mobile-first HTML mockups and short design notes. **Do not edit anything under `v2/web/` or `v2/supabase/`.** Another agent will implement your mockups.
+## Your role
+Act as a world-class senior product designer with deep experience in mobile-first public-service and health products: the clarity of GOV.UK and NHS services, with the restraint and polish of today's best product teams. Design the way the best designers work in 2026:
+- **Minimal on purpose.** Every element earns its place. One primary action per screen. Remove anything that doesn't help a stressed person finish the task. Whitespace and type hierarchy do the work, not boxes, shadows or colour.
+- **Current, not trendy.** Clean type scale, generous touch targets, calm surfaces, subtle motion only where it explains a change. No gradients, glassmorphism, emoji, stock illustrations, ALL-CAPS labels everywhere, or decorative icons.
+- **Brand-consistent.** Stay inside the club's existing look (tokens below). Refine it, don't replace it.
+- **Self-critical.** Before finishing, review each screen against the brief: can a first-time user finish it one-handed in under a minute? Remove one more thing if you can.
+
+You are working on UIUSSC, a university social services club website (Next.js + Tailwind 4). Your job is **design only**: produce static, mobile-first HTML mockups and short design notes. **Do not edit anything under `v2/web/` or `v2/supabase/`.** Another agent will implement your mockups.
+
+## Git
+- Start from the latest `v2/blood-foundation` (pull first).
+- Put all your work in `v2/design/phase1/` and commit it with a clear message, e.g. `Add phase 1 design mockups`.
+- If you run locally (IDE or CLI): commit on `v2/blood-foundation` and push to `origin`.
+- If you run as a cloud task: open a pull request into `v2/blood-foundation`.
+- Never commit secrets, `.env` files, real names, phone numbers or emails.
 
 ## Read first
 - `v2/web/app/globals.css`: colour and type tokens. Use these exact values: charcoal `#151312`, ivory page `#fbf7f0`, white cards, orange `#ff6500` (fills), `#c2410c` (small orange text on white), blood red `#b3122e` (blood actions only), green `#1c7448`, muted `#5f5a55`, Georgia headings, Inter body.
@@ -48,4 +62,4 @@ Also write `v2/design/phase1/NOTES.md` (max 1 page): spacing scale, component re
 - Blood red only for blood actions ("Get help", "Show number", "Register as a donor"). Orange for club and navigation actions.
 - Never show a donor's phone number on a student screen except right after "Show number" (that flow exists; do not redesign it).
 - Do not use real names, phone numbers or emails anywhere.
-- When done, list the files you created. Do not commit to `v2/web`.
+- When done, reply with: the files you created, the commit (or pull request) link, and one screenshot per screen at 375px.

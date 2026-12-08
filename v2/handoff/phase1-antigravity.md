@@ -1,6 +1,6 @@
 # Antigravity prompt: build blood service phase 1 screens
 
-Paste everything below the line into Antigravity. Run it **after** Codex has added the mockups in `v2/design/phase1/` (if they are not there yet, build with the existing components and keep the layout simple).
+Paste everything below the line into Antigravity. Run it **after** Codex has pushed the mockups to `v2/design/phase1/` (or its pull request into `v2/blood-foundation` is merged). If they are not there yet, build with the existing components and keep the layout simple.
 
 ---
 
@@ -21,7 +21,8 @@ Login codes for local testing appear at http://127.0.0.1:54324 (Mailpit). Use on
 - All data access goes through the RPCs below via `rpc()` in `lib/supabase/server.ts` from server actions. Never query `private.*`, never send a list of donor phones to the browser, never log phone numbers.
 - English copy. Reuse `components/ui.tsx` (Button tones: blood, club, dark, go, plain, quiet; Field; Notice; inputClass; GroupLabel) and the tokens in `app/globals.css`. Follow the mockups in `v2/design/phase1/` when present.
 - Every new database error code gets a message in `errorMessages` in `lib/blood/text.ts`.
-- Do not commit secrets, real names, numbers or emails. Do not push.
+- Do not commit secrets, `.env` files, real names, numbers or emails.
+- Before starting: `git pull origin v2/blood-foundation` so you have the mockups and the latest backend.
 
 ## Backend contracts (already in migration 08, tested)
 - `create_blood_request(p_blood_group, p_component, p_units, p_hospital_id, p_needed_at, p_reason, p_patient_relation, p_attendant_phone = null, p_ward = null)` → snapshot.
@@ -67,4 +68,4 @@ Login codes for local testing appear at http://127.0.0.1:54324 (Mailpit). Use on
 - No phone number appears in any page HTML except: the opened donor number, the coordinator's requester/attendant/review numbers.
 
 ## Finish
-Commit on `v2/blood-foundation` with a clear message (end it with your usual attribution). Do not push. Reply with: files changed, test/build output summary, and screenshots of the 4 manual checks.
+Commit on `v2/blood-foundation` with a clear message and push to `origin v2/blood-foundation`. Reply with: the commit link, files changed, test/build output summary, and screenshots of the 4 manual checks.
