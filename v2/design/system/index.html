@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system · UIUSSC</title>
+  <style>
+:root {
+  --ink:#151312; --navy:#161b2a; --paper:#fbf7f0; --sand:#f2eee8;
+  --sheet:#fff; --line:#e6e0d7; --muted:#5f5a55; --edge:#766d63;
+  --club:#ff6500; --club-hover:#e85d00; --club-ink:#c2410c; --club-on-sand:#af390a; --club-soft:#fff1e8;
+  --blood:#b3122e; --blood-hover:#960f26; --blood-soft:#fbe9ec;
+  --go:#1c7448; --green:#39a852; --go-soft:#e5f3eb; --wait:#8a5200;
+  --wait-soft:#fbf0de; --info-soft:#edf0f5; --error:#8a2e16; --error-soft:#fcece3;
+  --display:Georgia, "Times New Roman", serif;
+  --body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius:8px; --measure:68ch; --width:1144px;
+  background:var(--paper); color:var(--ink); font:16px/1.55 var(--body);
+  -webkit-text-size-adjust:100%;
+}
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; }
+h1,h2,h3,p,figure,dl,dd { margin:0; }
+h1,h2,h3 { font-family:var(--display); line-height:1.13; }
+h1 { font-size:38px; letter-spacing:-.028em; }
+h2 { font-size:29px; letter-spacing:-.02em; }
+h3 { font-size:22px; }
+ul,ol { margin:0; padding:0; }
+li { list-style:none; }
+img { display:block; max-width:100%; }
+button,input,select { font:inherit; color:inherit; }
+button { cursor:pointer; }
+a { color:var(--club-ink); text-underline-offset:.2em; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible,.sample-focus { outline:3px solid var(--navy); outline-offset:3px; }
+.on-dark :focus-visible,.on-dark .sample-focus { outline-color:#ff9d63; }
+[hidden] { display:none !important; }
+.skip { position:absolute; inset:8px auto auto 8px; z-index:10; transform:translateY(-150%); background:var(--sheet); }
+.skip:focus { transform:none; }
+.wrap { width:calc(100% - 36px); max-width:var(--width); margin-inline:auto; }
+.read { max-width:var(--measure); }
+.stack { display:grid; gap:12px; align-content:start; }
+.section { padding-block:40px; }
+.section + .section { border-top:1px solid var(--line); }
+.section-head { display:grid; gap:8px; margin-bottom:20px; }
+.section-head p,.muted,.meta,figcaption { color:var(--muted); }
+.meta,figcaption,.kicker,.hint { font-size:15px; }
+.kicker { color:var(--club-ink); font-weight:700; }
+.intro { max-width:58ch; font-size:17px; color:var(--muted); }
+.actions,.chips { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.actions { gap:10px; }
+.actions.hero-actions > .btn:not(.text) { width:100%; }
+.btn,.filter,.nav-link {
+  display:inline-flex; min-height:48px; align-items:center; justify-content:center;
+  gap:8px; font-size:15px; font-weight:700; text-decoration:none;
+}
+.btn { padding:9px 16px; border:1px solid transparent; border-radius:var(--radius); color:var(--ink); background:var(--sheet); }
+.btn:hover,.filter:hover { text-decoration:none; }
+.btn.primary { background:var(--club); border-color:var(--club); }
+.btn.primary:is(:hover,.sample-hover):not(:disabled) { background:var(--club-hover); border-color:var(--club-hover); }
+.btn.dark { background:var(--ink); color:var(--sheet); }
+.btn.dark:is(:hover,.sample-hover):not(:disabled) { background:#39332e; }
+.btn.blood { background:var(--blood); color:var(--sheet); }
+.btn.blood:is(:hover,.sample-hover):not(:disabled) { background:var(--blood-hover); }
+.btn.secondary { border-color:var(--edge); }
+.btn.secondary:is(:hover,.sample-hover):not(:disabled) { background:var(--sand); border-color:var(--ink); }
+.btn.text { background:transparent; padding-inline:0; color:var(--club-ink); text-decoration:underline; text-underline-offset:4px; justify-content:flex-start; }
+.btn.text:is(:hover,.sample-hover):not(:disabled) { color:var(--ink); text-decoration-thickness:2px; }
+.btn:disabled { cursor:not-allowed; color:var(--muted); background:var(--sand); border-color:var(--line); }
+.btn.text:disabled { background:transparent; border-color:transparent; }
+.btn[aria-busy="true"] { cursor:wait; }
+.btn.sample-error { border:2px solid var(--error); }
+.on-dark .btn.text { color:#ffad7b; }
+.on-dark .btn.text:hover { color:#fff; }
+.on-dark .btn.secondary { background:transparent; color:var(--sheet); border-color:#a79a90; }
+.on-dark .btn.secondary:hover { background:#39332e; border-color:#fff; }
+.site-header,.site-footer,.dark-band { background:var(--ink); color:var(--sheet); }
+.site-header { position:relative; z-index:2; }
+.bar { min-height:72px; display:flex; align-items:center; gap:8px; }
+.brand { display:inline-flex; min-height:48px; gap:8px; align-items:center; color:var(--sheet); text-decoration:none; font-weight:800; letter-spacing:.025em; }
+.mark { display:inline-grid; place-items:center; width:38px; height:38px; flex:none; border-radius:7px; color:var(--ink); background:var(--club); font-weight:900; letter-spacing:-.07em; }
+.header-actions { margin-inline-start:auto; display:flex; align-items:center; gap:6px; }
+.header-actions .btn { padding-inline:9px; white-space:nowrap; }
+.menu-toggle { min-width:48px; }
+.desktop-nav { display:none; }
+.drawer { border-top:1px solid #49413b; padding-block:8px 16px; }
+.drawer a { justify-content:flex-start; padding-inline:12px; }
+.drawer .btn { margin-top:8px; justify-content:center; }
+.nav-link { color:#e7ded5; padding-inline:11px; }
+.nav-link:hover { color:var(--sheet); background:#302a26; }
+.nav-link[aria-current] { color:var(--sheet); box-shadow:inset 0 -2px var(--club); }
+.site-footer { border-top:3px solid var(--club); padding-block:28px 20px; }
+.footer-grid { display:grid; gap:22px; }
+.footer-grid p,.footer-bottom { color:#d6cbc1; font-size:15px; }
+.footer-grid .btn,.footer-bottom .btn { color:#ffad7b; min-height:48px; }
+.footer-grid h2 { font:700 16px/1.4 var(--body); }
+.footer-grid .links { display:flex; flex-wrap:wrap; gap:0 14px; }
+.footer-bottom { margin-top:15px; border-top:1px solid #51463d; padding-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; }
+.hero { padding-block:36px 40px; border-bottom:1px solid var(--line); }
+.hero-grid,.split,.columns,.three,.form-grid { display:grid; gap:20px; }
+.hero-grid { align-items:center; gap:22px; }
+.hero-copy { display:grid; gap:14px; }
+.hero h1 { font-size:clamp(41px, 6.2vw, 82px); line-height:1.02; max-width:12ch; }
+.hero .tagline { font:italic 21px/1.35 var(--display); color:var(--club-ink); }
+.hero-photo { position:relative; background:var(--sand); border-radius:var(--radius); overflow:hidden; }
+.hero-photo img { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+.hero-photo figcaption { background:var(--sand); padding:9px 12px; }
+.banner { padding-block:28px 32px; background:var(--sand); border-bottom:1px solid var(--line); }
+.banner .wrap { display:grid; gap:10px; }
+.banner h1 { border-left:4px solid var(--club); padding-left:13px; }
+.card { border:1px solid var(--line); border-radius:var(--radius); background:var(--sheet); padding:18px; display:grid; gap:10px; align-content:start; }
+.campaign-feature { border-top:3px solid var(--club); }
+.campaign-feature .card-body { padding:18px; }
+.campaign-feature.card { padding:0; overflow:clip; gap:0; }
+.campaign-feature figure { height:100%; background:var(--sand); }
+.campaign-feature img { width:100%; height:100%; max-height:280px; object-fit:cover; }
+.status { display:inline-flex; width:fit-content; align-items:center; min-height:29px; border-radius:999px; padding:3px 10px; font-size:15px; font-weight:700; color:var(--muted); background:var(--sand); }
+.status.running { background:var(--go-soft); color:var(--go); }
+.status.upcoming { background:var(--club-soft); color:var(--club-ink); }
+.status.wait { background:var(--wait-soft); color:var(--wait); }
+.status.done { background:var(--info-soft); color:var(--navy); }
+.card-link { color:inherit; text-decoration:none; }
+.card-link:is(:hover,:focus-visible) { border-color:var(--club-ink); }
+.card-link:hover h3 { text-decoration:underline; text-underline-offset:4px; }
+.card-link .cue,.cue { color:var(--club-ink); font-size:15px; font-weight:700; }
+.flat-list li + li,.update-list li + li { border-top:1px solid var(--line); }
+.flat-list li { padding-block:13px; }
+.flat-list li:first-child { padding-top:0; }
+.flat-list p { color:var(--muted); margin-top:2px; }
+.update-list a { display:grid; align-content:center; gap:4px; min-height:64px; padding:12px 0; color:var(--ink); text-decoration:none; }
+.update-list a:is(:hover,:focus-visible) strong { color:var(--club-ink); text-decoration:underline; }
+.pinned { padding-inline-start:12px; border-left:3px solid var(--club); }
+.stats { display:flex; flex-wrap:wrap; gap:16px 32px; align-items:start; }
+.stat { display:grid; gap:4px; min-width:100px; flex:1 1 105px; }
+.stat strong { font:700 40px/.98 var(--display); color:var(--club-ink); font-variant-numeric:tabular-nums; }
+.stat span { color:var(--muted); }
+.dark-band { padding-block:32px; }
+.dark-band p { color:#e7ded5; }
+.empty { padding:18px; border:1px dashed var(--edge); border-radius:var(--radius); background:var(--sheet); display:grid; gap:8px; }
+.empty p { color:var(--muted); }
+.empty .btn { justify-self:start; }
+.notice { padding:12px 14px; border-left:3px solid currentColor; border-radius:0 var(--radius) var(--radius) 0; display:grid; gap:4px; }
+.notice.info { background:var(--info-soft); color:var(--navy); }
+.notice.success { background:var(--go-soft); color:var(--go); }
+.notice.warning { background:var(--wait-soft); color:var(--wait); }
+.notice.error { background:var(--error-soft); color:var(--error); }
+.facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding-block:14px; border-block:1px solid var(--line); }
+.facts dt { color:var(--muted); font-size:15px; }
+.facts dd { font-weight:700; }
+.filter { padding:7px 14px; border:1px solid var(--edge); border-radius:999px; color:var(--ink); background:var(--sheet); }
+.filter[aria-current] { color:var(--sheet); background:var(--ink); border-color:var(--ink); }
+.filter:hover:not([aria-current]) { border-color:var(--club-ink); background:var(--club-soft); }
+.photo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.editorial-photo img,.photo-grid img { width:100%; aspect-ratio:3/2; object-fit:cover; background:var(--sand); border-radius:var(--radius); }
+.photo-grid img { aspect-ratio:4/3; }
+figcaption { padding-top:6px; }
+.timeline { display:grid; gap:16px; border-left:2px solid var(--club); padding-left:16px; }
+.timeline li { display:grid; gap:3px; }
+.variant { background:var(--sand); border-top:1px solid var(--line); }
+.state-label { display:block; background:var(--sand); color:var(--muted); border-block:1px solid var(--line); padding:7px 18px; font:600 15px/1.45 var(--body); }
+.variant-body { background:var(--paper); }
+.field { display:grid; gap:5px; min-width:0; }
+.field label,.field-label,legend { font-weight:700; }
+.control { display:block; min-height:48px; width:100%; border:1px solid var(--edge); border-radius:var(--radius); padding:8px 12px; background:var(--sheet); font-size:16px; }
+.control::placeholder { color:var(--muted); }
+.control:is(:hover,.sample-hover):not(:disabled) { border-color:var(--club-ink); }
+.control:disabled { background:var(--sand); color:var(--muted); }
+.control[aria-invalid="true"],.choice.sample-error { border:2px solid var(--error); }
+.hint { color:var(--muted); }
+.field-error { color:var(--error); font-weight:700; font-size:15px; }
+fieldset { border:0; padding:0; margin:0; min-width:0; }
+.choice { display:inline-flex; align-items:center; gap:8px; min-height:48px; border:1px solid var(--edge); border-radius:999px; padding:8px 12px; background:var(--sheet); font-size:15px; }
+.choice:is(:hover,.sample-hover) { border-color:var(--club-ink); }
+.choice:has(input:checked) { border-color:var(--club-ink); background:var(--club-soft); }
+.choice:has(input:disabled) { background:var(--sand); color:var(--muted); }
+.choice input { width:18px; height:18px; accent-color:var(--club-ink); margin:0; }
+.demo-set { display:grid; gap:10px; }
+.demo-cell { display:grid; align-content:start; gap:8px; min-width:0; }
+.demo-label { color:var(--muted); font-size:15px; }
+.swatches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.swatch { min-height:74px; display:grid; align-content:center; padding:8px; border:1px solid var(--line); border-radius:var(--radius); font-size:15px; }
+.mobile-sample { max-width:360px; }
+.mobile-sample .wrap { width:calc(100% - 24px); }
+.mobile-sample .desktop-nav { display:none; }
+.mobile-sample .menu-toggle,.mobile-sample .drawer:not([hidden]) { display:block; }
+.desktop-sample .bar { flex-wrap:wrap; }
+.desktop-sample .desktop-nav { display:flex; flex-wrap:wrap; }
+.desktop-sample .menu-toggle { display:none; }
+.desktop-sample .header-actions { margin-inline-start:auto; }
+.error-page { min-height:48vh; display:grid; align-content:center; }
+@media (max-width:359px) {
+  .bar { column-gap:4px; }
+  .bar .brand > span:last-child { display:none; }
+}
+@media (min-width:650px) {
+  .wrap { width:calc(100% - 64px); }
+  h1 { font-size:56px; } h2 { font-size:38px; } h3 { font-size:25px; }
+  .hero { padding-block:56px 60px; }
+  .hero-grid,.split,.columns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; }
+  .hero-copy { gap:18px; }
+  .hero .tagline { font-size:26px; }
+  .actions.hero-actions > .btn:not(.text) { width:auto; }
+  .three,.footer-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .section { padding-block:56px; }
+  .section-head { margin-bottom:24px; }
+  .banner { padding-block:42px 46px; }
+  .banner h1 { padding-left:17px; }
+  .card { padding:22px; }
+  .campaign-feature { grid-template-columns:minmax(0,1fr) minmax(0,.85fr); }
+  .campaign-feature .card-body { padding:26px; }
+  .dark-band { padding-block:42px; }
+  .footer-grid { gap:36px; }
+  .photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .form-grid,.demo-set { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .swatches { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (min-width:930px) {
+  .hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:48px; }
+  .desktop-nav { display:flex; margin-inline-start:auto; gap:3px; align-items:center; }
+  .header-actions { margin-inline-start:6px; }
+  .header-actions .btn { padding-inline:15px; }
+  .menu-toggle,.drawer { display:none; }
+  .bar { min-height:76px; }
+  .brand { gap:10px; }
+  .mark { width:42px; height:42px; }
+  .site-footer { padding-block:36px 22px; }
+  .demo-set { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+.three > .campaign-feature { grid-template-columns:1fr; }
+.three > .card h2 { font-size:26px; }
+.three > .card .btn,.card-body > .btn { justify-self:start; }
+.demo-cell .btn { justify-self:start; min-width:112px; }
+.type-demo { display:grid; gap:12px; }
+.type-demo .display-sample { font:700 38px/1.13 var(--display); }
+.type-demo .section-sample { font:700 29px/1.13 var(--display); }
+.type-demo .title-sample { font:700 22px/1.13 var(--display); }
+@media (min-width:650px) {
+  .type-demo .display-sample { font-size:56px; }
+  .type-demo .section-sample { font-size:38px; }
+  .type-demo .title-sample { font-size:25px; }
+}
+.banner .btn.text { color:var(--club-on-sand); }
+.banner .btn.text:hover { color:var(--ink); }
+  </style>
+</head>
+<body>
+  <a class="skip btn" href="#main">Skip to content</a>
+
+  <main id="main">
+<section class="banner">
+  <div class="wrap">
+
+    <h1>UIUSSC design system</h1>
+    <p class="intro">Colors, type and component states for the public site and club tools.</p>
+  </div>
+</section><section class="section"><div class="wrap"><div class="section-head"><h2>Color</h2></div><div class="swatches"><div class="swatch" style="background:#151312;color:#fff"><strong>Ink</strong><span>#151312</span></div><div class="swatch" style="background:#161b2a;color:#fff"><strong>Navy</strong><span>#161b2a</span></div><div class="swatch" style="background:#fbf7f0;color:#151312"><strong>Paper</strong><span>#fbf7f0</span></div><div class="swatch" style="background:#ffffff;color:#151312"><strong>Sheet</strong><span>#ffffff</span></div><div class="swatch" style="background:#f2eee8;color:#151312"><strong>Sand</strong><span>#f2eee8</span></div><div class="swatch" style="background:#e6e0d7;color:#151312"><strong>Line</strong><span>#e6e0d7</span></div><div class="swatch" style="background:#5f5a55;color:#fff"><strong>Muted</strong><span>#5f5a55</span></div><div class="swatch" style="background:#766d63;color:#fff"><strong>Control edge</strong><span>#766d63</span></div><div class="swatch" style="background:#ff6500;color:#151312"><strong>Club</strong><span>#ff6500</span></div><div class="swatch" style="background:#c2410c;color:#fff"><strong>Club text</strong><span>#c2410c</span></div><div class="swatch" style="background:#af390a;color:#fff"><strong>Club on sand</strong><span>#af390a</span></div><div class="swatch" style="background:#fff1e8;color:#151312"><strong>Club tint</strong><span>#fff1e8</span></div><div class="swatch" style="background:#b3122e;color:#fff"><strong>Blood</strong><span>#b3122e</span></div><div class="swatch" style="background:#fbe9ec;color:#151312"><strong>Blood tint</strong><span>#fbe9ec</span></div><div class="swatch" style="background:#1c7448;color:#fff"><strong>Go</strong><span>#1c7448</span></div><div class="swatch" style="background:#39a852;color:#151312"><strong>Green</strong><span>#39a852</span></div><div class="swatch" style="background:#e5f3eb;color:#151312"><strong>Go tint</strong><span>#e5f3eb</span></div><div class="swatch" style="background:#8a5200;color:#fff"><strong>Wait</strong><span>#8a5200</span></div><div class="swatch" style="background:#fbf0de;color:#151312"><strong>Wait tint</strong><span>#fbf0de</span></div><div class="swatch" style="background:#edf0f5;color:#151312"><strong>Info tint</strong><span>#edf0f5</span></div><div class="swatch" style="background:#8a2e16;color:#fff"><strong>Error</strong><span>#8a2e16</span></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Type and spacing</h2></div><div class="split">
+  <div class="type-demo"><p class="display-sample">Page title</p><p class="section-sample">Section heading</p><p class="title-sample">Card title</p><p>Inter body text, 16 px. Short lines make important details easy to find.</p><p class="meta">Inter supporting text, 15 px</p></div>
+  <dl class="stack">
+    <div><dt><strong>Spacing</strong></dt><dd>4, 8, 12, 16, 20, 24, 32, 40, 56 px</dd></div>
+    <div><dt><strong>Shape</strong></dt><dd>8 px radius, 1 px border, full radius for chips</dd></div>
+    <div><dt><strong>Layout</strong></dt><dd>18 px mobile gutters, 32 px wide gutters, 1,144 px content max</dd></div>
+    <div><dt><strong>Touch</strong></dt><dd>48 px minimum interactive height</dd></div>
+  </dl>
+</div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Primary orange</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="primary-default-label">Default</p><button type="button" class="btn primary ">Save details</button></div><div class="demo-cell"><p class="demo-label" id="primary-hover-label">Hover</p><button type="button" class="btn primary sample-hover">Save details</button></div><div class="demo-cell"><p class="demo-label" id="primary-focus-label">Focus</p><button type="button" class="btn primary sample-focus">Save details</button></div><div class="demo-cell"><p class="demo-label" id="primary-disabled-label">Disabled</p><button type="button" class="btn primary " disabled>Save details</button></div><div class="demo-cell"><p class="demo-label" id="primary-loading-label">Loading</p><button type="button" class="btn primary " aria-busy="true" disabled>Saving…</button></div><div class="demo-cell"><p class="demo-label" id="primary-error-label">Error</p><button type="button" class="btn primary sample-error" aria-describedby="primary-button-error">Try again</button><p class="field-error" id="primary-button-error">Couldn’t finish. Try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Dark</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="dark-default-label">Default</p><button type="button" class="btn dark ">View campaign</button></div><div class="demo-cell"><p class="demo-label" id="dark-hover-label">Hover</p><button type="button" class="btn dark sample-hover">View campaign</button></div><div class="demo-cell"><p class="demo-label" id="dark-focus-label">Focus</p><button type="button" class="btn dark sample-focus">View campaign</button></div><div class="demo-cell"><p class="demo-label" id="dark-disabled-label">Disabled</p><button type="button" class="btn dark " disabled>View campaign</button></div><div class="demo-cell"><p class="demo-label" id="dark-loading-label">Loading</p><button type="button" class="btn dark " aria-busy="true" disabled>Opening…</button></div><div class="demo-cell"><p class="demo-label" id="dark-error-label">Error</p><button type="button" class="btn dark sample-error" aria-describedby="dark-button-error">Try again</button><p class="field-error" id="dark-button-error">Couldn’t finish. Try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Blood</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="blood-default-label">Default</p><button type="button" class="btn blood ">Request Blood</button></div><div class="demo-cell"><p class="demo-label" id="blood-hover-label">Hover</p><button type="button" class="btn blood sample-hover">Request Blood</button></div><div class="demo-cell"><p class="demo-label" id="blood-focus-label">Focus</p><button type="button" class="btn blood sample-focus">Request Blood</button></div><div class="demo-cell"><p class="demo-label" id="blood-disabled-label">Disabled</p><button type="button" class="btn blood " disabled>Request Blood</button></div><div class="demo-cell"><p class="demo-label" id="blood-loading-label">Loading</p><button type="button" class="btn blood " aria-busy="true" disabled>Opening…</button></div><div class="demo-cell"><p class="demo-label" id="blood-error-label">Error</p><button type="button" class="btn blood sample-error" aria-describedby="blood-button-error">Try again</button><p class="field-error" id="blood-button-error">Couldn’t finish. Try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Secondary</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="secondary-default-label">Default</p><button type="button" class="btn secondary ">See details</button></div><div class="demo-cell"><p class="demo-label" id="secondary-hover-label">Hover</p><button type="button" class="btn secondary sample-hover">See details</button></div><div class="demo-cell"><p class="demo-label" id="secondary-focus-label">Focus</p><button type="button" class="btn secondary sample-focus">See details</button></div><div class="demo-cell"><p class="demo-label" id="secondary-disabled-label">Disabled</p><button type="button" class="btn secondary " disabled>See details</button></div><div class="demo-cell"><p class="demo-label" id="secondary-loading-label">Loading</p><button type="button" class="btn secondary " aria-busy="true" disabled>Opening…</button></div><div class="demo-cell"><p class="demo-label" id="secondary-error-label">Error</p><button type="button" class="btn secondary sample-error" aria-describedby="secondary-button-error">Try again</button><p class="field-error" id="secondary-button-error">Couldn’t finish. Try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Text link</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="text-default-label">Default</p><button type="button" class="btn text ">Read update</button></div><div class="demo-cell"><p class="demo-label" id="text-hover-label">Hover</p><button type="button" class="btn text sample-hover">Read update</button></div><div class="demo-cell"><p class="demo-label" id="text-focus-label">Focus</p><button type="button" class="btn text sample-focus">Read update</button></div><div class="demo-cell"><p class="demo-label" id="text-disabled-label">Disabled</p><button type="button" class="btn text " disabled>Read update</button></div><div class="demo-cell"><p class="demo-label" id="text-loading-label">Loading</p><button type="button" class="btn text " aria-busy="true" disabled>Opening…</button></div><div class="demo-cell"><p class="demo-label" id="text-error-label">Error</p><button type="button" class="btn text sample-error" aria-describedby="text-button-error">Try again</button><p class="field-error" id="text-button-error">Couldn’t finish. Try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Text input</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="input-default-label">Default</p><div class="field"><label for="input-default">Full name</label><input class="control " id="input-default" type="text" value="Test Volunteer"></div></div><div class="demo-cell"><p class="demo-label" id="input-hover-label">Hover</p><div class="field"><label for="input-hover">Full name</label><input class="control sample-hover" id="input-hover" type="text" value="Test Volunteer"></div></div><div class="demo-cell"><p class="demo-label" id="input-focus-label">Focus</p><div class="field"><label for="input-focus">Full name</label><input class="control sample-focus" id="input-focus" type="text" value="Test Volunteer"></div></div><div class="demo-cell"><p class="demo-label" id="input-disabled-label">Disabled</p><div class="field"><label for="input-disabled">Full name</label><input class="control " id="input-disabled" type="text" value="Test Volunteer" disabled></div></div><div class="demo-cell"><p class="demo-label" id="input-loading-label">Loading</p><div class="field" aria-busy="true"><label for="input-loading">Full name</label><input class="control " id="input-loading" type="text" value="Test Volunteer" disabled aria-describedby="input-loading-hint"><p class="hint" id="input-loading-hint" role="status">Loading options…</p></div></div><div class="demo-cell"><p class="demo-label" id="input-error-label">Error</p><div class="field"><label for="input-error">Full name</label><input class="control sample-error" id="input-error" type="text" value="Test Volunteer" aria-invalid="true" aria-describedby="input-error-error"><p class="field-error" id="input-error-error">Enter your full name.</p></div></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Select</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="select-default-label">Default</p><div class="field"><label for="select-default">Area</label><select class="control " id="select-default"><option>Dhanmondi</option><option>Mohakhali</option></select></div></div><div class="demo-cell"><p class="demo-label" id="select-hover-label">Hover</p><div class="field"><label for="select-hover">Area</label><select class="control sample-hover" id="select-hover"><option>Dhanmondi</option><option>Mohakhali</option></select></div></div><div class="demo-cell"><p class="demo-label" id="select-focus-label">Focus</p><div class="field"><label for="select-focus">Area</label><select class="control sample-focus" id="select-focus"><option>Dhanmondi</option><option>Mohakhali</option></select></div></div><div class="demo-cell"><p class="demo-label" id="select-disabled-label">Disabled</p><div class="field"><label for="select-disabled">Area</label><select class="control " id="select-disabled" disabled><option>Dhanmondi</option><option>Mohakhali</option></select></div></div><div class="demo-cell"><p class="demo-label" id="select-loading-label">Loading</p><div class="field" aria-busy="true"><label for="select-loading">Area</label><select class="control " id="select-loading" disabled aria-describedby="select-loading-hint"><option>Loading areas…</option><option>Mohakhali</option></select><p class="hint" id="select-loading-hint" role="status">Loading options…</p></div></div><div class="demo-cell"><p class="demo-label" id="select-error-label">Error</p><div class="field"><label for="select-error">Area</label><select class="control sample-error" id="select-error" aria-invalid="true" aria-describedby="select-error-error"><option>Dhanmondi</option><option>Mohakhali</option></select><p class="field-error" id="select-error-error">Choose an area.</p></div></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Checkbox chip</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="checkbox-default-label">Default</p><div class="field"><div><label class="choice " for="checkbox-default"><input id="checkbox-default" type="checkbox" name="checkbox-default">I can volunteer</label></div></div></div><div class="demo-cell"><p class="demo-label" id="checkbox-hover-label">Hover</p><div class="field"><div><label class="choice sample-hover" for="checkbox-hover"><input id="checkbox-hover" type="checkbox" name="checkbox-hover" checked>I can volunteer</label></div></div></div><div class="demo-cell"><p class="demo-label" id="checkbox-focus-label">Focus</p><div class="field"><div><label class="choice sample-focus" for="checkbox-focus"><input id="checkbox-focus" type="checkbox" name="checkbox-focus" checked>I can volunteer</label></div></div></div><div class="demo-cell"><p class="demo-label" id="checkbox-disabled-label">Disabled</p><div class="field"><div><label class="choice " for="checkbox-disabled"><input id="checkbox-disabled" type="checkbox" name="checkbox-disabled" checked disabled>I can volunteer</label></div></div></div><div class="demo-cell"><p class="demo-label" id="checkbox-loading-label">Loading</p><div class="field" aria-busy="true"><div><label class="choice " for="checkbox-loading"><input id="checkbox-loading" type="checkbox" name="checkbox-loading" disabled aria-describedby="checkbox-loading-hint">I can volunteer</label></div><p class="hint" id="checkbox-loading-hint" role="status">Loading options…</p></div></div><div class="demo-cell"><p class="demo-label" id="checkbox-error-label">Error</p><div class="field"><div><label class="choice sample-error" for="checkbox-error"><input id="checkbox-error" type="checkbox" name="checkbox-error" aria-invalid="true" aria-describedby="checkbox-error-error">I can volunteer</label></div><p class="field-error" id="checkbox-error-error">Confirm before you continue.</p></div></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Radio chip</h2></div><div class="demo-set"><div class="demo-cell"><p class="demo-label" id="radio-default-label">Default</p><div class="field"><div><label class="choice " for="radio-default"><input id="radio-default" type="radio" name="radio-default">Afternoon</label></div></div></div><div class="demo-cell"><p class="demo-label" id="radio-hover-label">Hover</p><div class="field"><div><label class="choice sample-hover" for="radio-hover"><input id="radio-hover" type="radio" name="radio-hover" checked>Afternoon</label></div></div></div><div class="demo-cell"><p class="demo-label" id="radio-focus-label">Focus</p><div class="field"><div><label class="choice sample-focus" for="radio-focus"><input id="radio-focus" type="radio" name="radio-focus" checked>Afternoon</label></div></div></div><div class="demo-cell"><p class="demo-label" id="radio-disabled-label">Disabled</p><div class="field"><div><label class="choice " for="radio-disabled"><input id="radio-disabled" type="radio" name="radio-disabled" checked disabled>Afternoon</label></div></div></div><div class="demo-cell"><p class="demo-label" id="radio-loading-label">Loading</p><div class="field" aria-busy="true"><div><label class="choice " for="radio-loading"><input id="radio-loading" type="radio" name="radio-loading" disabled aria-describedby="radio-loading-hint">Afternoon</label></div><p class="hint" id="radio-loading-hint" role="status">Loading options…</p></div></div><div class="demo-cell"><p class="demo-label" id="radio-error-label">Error</p><div class="field"><div><label class="choice sample-error" for="radio-error"><input id="radio-error" type="radio" name="radio-error" aria-invalid="true" aria-describedby="radio-error-error">Afternoon</label></div><p class="field-error" id="radio-error-error">Choose a time.</p></div></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Form fields</h2></div><div class="form-grid">
+  <div class="field">
+    <label for="hint-phone">Phone number</label>
+    <input class="control" type="tel" id="hint-phone" aria-describedby="hint-phone-copy" placeholder="01012-345678">
+    <p class="hint" id="hint-phone-copy">The club will use this number to contact you about volunteering.</p>
+  </div>
+  <div class="field">
+    <label for="invalid-phone">Phone number</label>
+    <input class="control" type="tel" id="invalid-phone" value="01012" aria-invalid="true" aria-describedby="invalid-phone-copy">
+    <p class="field-error" id="invalid-phone-copy">Enter an 11-digit phone number.</p>
+  </div>
+  <fieldset class="stack">
+    <legend>When can you help?</legend>
+    <div class="chips">
+      <label class="choice"><input type="radio" name="shift" value="morning" checked>Morning</label>
+      <label class="choice"><input type="radio" name="shift" value="afternoon">Afternoon</label>
+    </div>
+  </fieldset>
+</div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Notices</h2></div><div class="form-grid"><div class="notice info"><strong>New collection hours</strong><p>The desk opens at 10 am.</p></div><div class="notice success"><strong>Details saved</strong><p>Your changes are ready to review.</p></div><div class="notice warning"><strong>The campaign ends soon</strong><p>Drop off donations by 4 pm on 14 December.</p></div><div class="notice error"><strong>Couldn’t save</strong><p>Check your connection and try again.</p></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Status chips</h2></div><div class="chips"><span class="status running">Running</span><span class="status upcoming">Coming up</span><span class="status ">Ended</span><span class="status wait">Results soon</span><span class="status done">Completed</span></div></div></section><section class="section"><div class="wrap"><div class="section-head"><h2>Card and empty state</h2></div><div class="columns"><a class="card card-link" href="../public/campaign.html">
+  <span class="status running">Running</span>
+  <h3>Winter Warmth Drive</h3>
+  <p class="meta">9–14 December · UIU Student Centre</p>
+  <p>Bring clean winter clothes or help us sort them.</p>
+  <span class="cue">View campaign <span aria-hidden="true">→</span></span>
+</a><div class="empty"><h3>No campaigns yet</h3><p>New campaigns will appear here once the club shares them.</p><a class="btn secondary" href="../public/updates.html">See updates</a></div></div></div></section><section class="variant" id="banner-example" aria-labelledby="banner-example-label">
+  <p class="state-label" id="banner-example-label">Component · Page banner and section heading</p>
+  <div class="variant-body"><section class="banner">
+  <div class="wrap">
+
+    <h2>Campaigns</h2>
+    <p class="intro">Dates, places and ways to take part.</p>
+  </div>
+</section><section class="section"><div class="wrap"><div class="section-head"><h2>How to take part</h2><p class=read>Keep the next step easy to find.</p></div></div></section></div>
+</section><section class="variant" id="desktop-header" aria-labelledby="desktop-header-label">
+  <p class="state-label" id="desktop-header-label">Component · Desktop</p>
+  <div class="variant-body"><header class="site-header on-dark desktop-sample">
+  <div class="wrap bar">
+    <a class="brand" href="../public/home.html" aria-label="UIUSSC home"><span class="mark" aria-hidden="true">US</span><span>UIUSSC</span></a>
+    <nav class="desktop-nav" aria-label="Main"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></nav>
+    <div class="header-actions">
+      <a class="btn blood" href="/blood">Request Blood</a>
+      <button class="btn secondary menu-toggle" type="button" aria-controls="desktop-demo-menu" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <nav class="drawer" id="desktop-demo-menu" aria-label="Mobile main" hidden>
+    <div class="wrap stack"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></div>
+  </nav>
+</header></div>
+</section><section class="variant" id="closed-header" aria-labelledby="closed-header-label">
+  <p class="state-label" id="closed-header-label">Component · Mobile · Menu closed</p>
+  <div class="variant-body"><header class="site-header on-dark mobile-sample">
+  <div class="wrap bar">
+    <a class="brand" href="../public/home.html" aria-label="UIUSSC home"><span class="mark" aria-hidden="true">US</span><span>UIUSSC</span></a>
+    <nav class="desktop-nav" aria-label="Main"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></nav>
+    <div class="header-actions">
+      <a class="btn blood" href="/blood">Request Blood</a>
+      <button class="btn secondary menu-toggle" type="button" aria-controls="closed-demo-menu" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+  <nav class="drawer" id="closed-demo-menu" aria-label="Mobile main" hidden>
+    <div class="wrap stack"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></div>
+  </nav>
+</header></div>
+</section><section class="variant" id="open-header" aria-labelledby="open-header-label">
+  <p class="state-label" id="open-header-label">Component · Mobile · Menu open</p>
+  <div class="variant-body"><header class="site-header on-dark mobile-sample">
+  <div class="wrap bar">
+    <a class="brand" href="../public/home.html" aria-label="UIUSSC home"><span class="mark" aria-hidden="true">US</span><span>UIUSSC</span></a>
+    <nav class="desktop-nav" aria-label="Main"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></nav>
+    <div class="header-actions">
+      <a class="btn blood" href="/blood">Request Blood</a>
+      <button class="btn secondary menu-toggle" type="button" aria-controls="open-demo-menu" aria-expanded="true">Close</button>
+    </div>
+  </div>
+  <nav class="drawer" id="open-demo-menu" aria-label="Mobile main">
+    <div class="wrap stack"><a class="nav-link" href="../public/home.html" aria-current="page">Home</a><a class="nav-link" href="../public/about.html">About</a><a class="nav-link" href="../public/campaigns.html">Campaigns</a><a class="nav-link" href="../public/updates.html">Updates</a><a class="nav-link" href="../public/gallery.html">Gallery</a><a class="btn primary" href="../public/join.html">Join UIUSSC</a></div>
+  </nav>
+</header></div>
+</section><section class="variant" id="footer-example" aria-labelledby="footer-example-label">
+  <p class="state-label" id="footer-example-label">Component · Footer</p>
+  <div class="variant-body"><footer class="site-footer on-dark">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="stack">
+        <a class="brand" href="../public/home.html" aria-label="UIUSSC home"><span class="mark" aria-hidden="true">US</span><span>UIUSSC</span></a>
+        <p>United International University Social Services Club<br>Dhaka, Bangladesh</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <div class="links"><a class="btn text" href="../public/about.html">About</a><a class="btn text" href="../public/campaigns.html">Campaigns</a><a class="btn text" href="../public/updates.html">Updates</a><a class="btn text" href="../public/gallery.html">Gallery</a></div>
+      </div>
+      <div>
+        <h2>Get involved</h2>
+        <div class="links"><a class="btn text" href="../public/join.html">Volunteer</a><a class="btn text" href="/donate">Become a donor</a><a class="btn text" href="../public/join.html#contact">Contact</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 UIUSSC</p>
+      <a class="btn text" href="/edit">Editor login</a>
+    </div>
+  </div>
+</footer></div>
+</section>
+  </main>
+
+  <script>
+  Array.prototype.forEach.call(document.querySelectorAll('.menu-toggle'), function (button) {
+    var menu = document.getElementById(button.getAttribute('aria-controls'));
+    function setOpen(open) {
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      button.textContent = open ? 'Close' : 'Menu';
+      menu.hidden = !open;
+    }
+    button.addEventListener('click', function () { setOpen(menu.hidden); });
+    button.closest('header').addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !menu.hidden) { setOpen(false); button.focus(); }
+    });
+  });
+</script>
+</body>
+</html>
