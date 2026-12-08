@@ -1,5 +1,21 @@
 # UIUSSC design system
 
+## Run 1A · Choosing a direction
+
+[Compare the three responsive prototypes](directions.html). Each uses the same club copy, running drive, services and impact figures. The earlier system below documents the first pass. The club’s choice will guide Run 1B.
+
+| Direction | Design choice | Tradeoff |
+| --- | --- | --- |
+| **Campus Loom** | Interlocking CSS tiles evoke pieces of a quilt assembled by many hands. Lilac, saffron and dark plum give the campus poster a recognizable silhouette. Broad sans lettering, an offset ink shadow and a tilted deadline stamp make the drive easy to spot. Buttons lift on hover and settle on press. | It carries the club’s identity even with images disabled. The paper-and-ink treatment feels more celebratory than the other two. |
+| **Courtyard** | A fictional campus portrait sits in an arch like a shaded entrance. Soft green and apricot, a curved US mark and an italic serif title give volunteers a welcoming first impression. The drive gets a leaf-green edge, and a green results band closes the story. The primary button lifts briefly on hover. | I recommend this for the public site. The picture shows a first-time visitor what volunteering looks like. On a phone, a shallow crop puts faces close to the invitation. The photo has reserved space, so the actions stay in place as it loads. |
+| **Night Dispatch** | A navy masthead holds a lilac campaign ticket. Its date, place and time remaining stay together. Mint buttons and condensed headlines separate actions from information. On wide screens, services become timetable rows. A small horizontal response follows a pointer on the primary action. | It offers the quickest desktop route to the current drive. Its practical, after-hours mood puts less emphasis on meeting the volunteers. |
+
+**Interaction and access.** The blood action keeps its own steady burgundy fill and a fixed place beside the phone menu. The 130 ms press response acknowledges input. Opening the menu takes 150 ms. Reduced-motion mode uses immediate state changes. All three use local font stacks. The comparison embeds a single small WebP for Courtyard and draws the poster and ticket in CSS. Body copy sits on solid fields or the pale end of a light gradient, clear of photographic detail.
+
+**Research behind the choices.** bKash groups everyday tasks under short labels such as Send Money and Cash Out. For UIUSSC, that informed the visible, verb-led actions at the top of each screen. Android’s accessibility guidance informed the large, simple controls. W3C’s motion guidance informed the reduced-motion treatment. These are design references. The recommendation reflects design judgment ahead of the club’s review. [bKash](https://www.bkash.com/en) · [Android accessibility](https://developer.android.com/guide/topics/ui/accessibility/apps) · [W3C on interaction animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+
+## First-pass system
+
 Build for a 360 px screen first. Keep the club’s charcoal header and footer, orange US mark, ivory canvas and Georgia headings. Use the [living style sheet](index.html) to review component states and the [home mockup](../public/home.html) to see them together.
 
 ## Color
