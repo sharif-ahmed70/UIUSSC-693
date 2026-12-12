@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173d33">
+<title>UIUSSC — Social Services Club, United International University</title>
+<style>
+:root {
+ --ink:#152e27; --pine:#173d33; --paper:#fbfaf5; --white:#fff; --gold:#ffca63;
+ --rule:#c9cec3; --muted:#48594e; --red:#811e38; --rose:#f6e9e6;
+ --serif:Georgia,"Times New Roman",serif; --sans:Arial,"Helvetica Neue",system-ui,sans-serif;
+ font:17px/1.55 var(--sans); color:var(--ink); background:var(--paper);
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,figure,dl,dd { margin:0 }
+h1,h2,h3 { line-height:1.04; letter-spacing:-.053em }
+h2 { font-size:clamp(38px,4.5vw,70px); font-weight:650 }
+h3 { font-size:clamp(24px,2.4vw,35px) }
+h1 em,h2 em { font-family:var(--serif); font-weight:400 }
+a,summary,button { color:inherit; touch-action:manipulation }
+a { text-decoration:none }
+button,summary { font:inherit; cursor:pointer }
+[hidden] { display:none!important }
+.wrap { width:min(1280px,calc(100% - 112px)); margin:auto }
+:focus-visible { outline:3px solid #fff; outline-offset:1px; box-shadow:0 0 0 6px #174638 }
+.skip { position:fixed; top:-100px; left:12px; background:white; z-index:12; padding:12px }
+.skip:focus { top:8px }
+section,[id] { scroll-margin-top:95px }
+header { position:sticky; top:0; z-index:8; background:var(--paper); border-bottom:1px solid var(--rule) }
+.bar,.brand,.nav,.buttons,.btn,.link,.menu,.line-title { display:flex; align-items:center }
+.bar { min-height:82px; gap:20px }
+.brand { font-weight:850; font-size:25px; letter-spacing:-.055em; gap:9px; min-height:48px }
+.mark { display:grid; place-items:center; width:40px; height:40px; font:bold italic 26px/1 var(--serif); letter-spacing:-.14em; padding-right:4px; background:var(--gold); color:var(--ink); border-radius:50% 50% 6px 50% }
+.nav { margin:auto; gap:24px }
+.nav a,.mobnav a,.foot a { min-height:48px; display:inline-flex; align-items:center }
+.nav a { font-size:16px; font-weight:600 }
+.nav a[aria-current] { text-decoration:underline; text-underline-offset:6px; text-decoration-color:#a06516; text-decoration-thickness:2px }
+.btn,.link,.menu { display:inline-flex; justify-content:center; gap:9px; min-height:48px; padding:12px 20px; border-radius:5px; font-size:16px; line-height:1.25; font-weight:700; border:1px solid transparent }
+.btn { background:var(--ink); color:white }
+.gold { background:var(--gold); color:var(--ink) }
+.blood { background:var(--red); color:white }
+.outline { color:inherit; background:transparent; border-color:currentColor }
+.link { padding-inline:0; text-decoration:underline; text-underline-offset:4px; justify-content:start }
+.buttons { gap:10px 16px; flex-wrap:wrap }
+.ico { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.menu { display:none; background:transparent; border:1px solid var(--rule); padding-inline:12px }
+.mobnav { display:none }
+.hero { background:#142e26; position:relative; color:white; isolation:isolate; overflow:hidden }
+.hero-photo,.hero:after { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.hero-photo { object-fit:cover; object-position:65% 42% }
+.hero:after { content:""; background:linear-gradient(90deg,rgba(11,30,24,.97) 0%,rgba(11,30,24,.92) 31%,rgba(11,30,24,.78) 46%,rgba(11,30,24,.15) 68%,rgba(11,30,24,.05)) }
+.hero-content { padding-block:clamp(70px,6.3vw,100px); }
+.hero-copy { max-width:580px }
+.label { display:flex; align-items:center; gap:10px; font-size:14px; letter-spacing:.11em; font-weight:750; text-transform:uppercase }
+.label:before { content:""; width:24px; height:2px; background:currentColor }
+.hero .label { color:#ffe6ad }
+h1 { font-size:clamp(76px,8.55vw,132px); line-height:.91; margin:24px 0 21px; letter-spacing:-.072em }
+h1 em { color:#ffdb88; letter-spacing:-.06em }
+.hero-copy>p:not(.label) { max-width:42ch; font-size:19px; line-height:1.45 }
+.hero .buttons { margin:27px 0 3px }
+.hero .link { font-weight:500 }
+.campaign { background:#f4d994; color:#2e2a17 }
+.drive { display:grid; grid-template-columns:1fr 2.6fr 1.6fr auto; gap:28px; align-items:center; padding-block:30px }
+.drive .state { display:flex; align-items:center; gap:9px; font-weight:bold }
+.state:before { content:""; width:9px; height:9px; border-radius:50%; background:#236443 }
+.drive h2 { font-size:clamp(27px,2.7vw,42px); margin-bottom:3px }
+.drive p { font-size:16px }
+.drive .ways { padding-left:24px; border-left:1px solid #948455 }
+.eyeline { display:block; font-size:15px; font-weight:700 }
+.block { padding-block:clamp(60px,6vw,94px) }
+.spread { display:grid; grid-template-columns:1fr 1.3fr; gap:7.5%; align-items:start }
+.story h2,.services h2,.updates h2,.blood-panel h2,.involve h2 { margin:14px 0 22px }
+.storytext { font-size:clamp(20px,2vw,29px); line-height:1.35; letter-spacing:-.025em }
+.values { display:grid; grid-template-columns:1fr 1fr; gap:14px 28px; margin-top:20px }
+.values div { border-top:1px solid var(--rule); padding-top:10px }
+.values dt { font-weight:750 }
+.values dd { color:var(--muted); font-size:16px }
+.services { border-top:1px solid var(--rule) }
+.service-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:7.5%; align-items:center }
+.service-photo { width:100%; height:auto; aspect-ratio:1.25; object-fit:cover; background:#e1e6dc }
+figcaption { font-size:15px; color:var(--muted); margin-top:7px }
+.service-row { display:grid; grid-template-columns:40px 1fr; border-top:1px solid var(--rule); gap:12px; padding-block:18px }
+.service-row .ico { width:29px; height:29px; margin-top:2px }
+.service-row h3 { font-size:25px; letter-spacing:-.035em }
+.service-row p { font-size:16px; color:var(--muted); margin-top:5px; max-width:52ch }
+.impact { background:var(--pine); color:#fff; padding-block:50px }
+.impact-grid { display:grid; grid-template-columns:1.2fr 2.6fr; gap:40px; align-items:center }
+.impact h2 { font-size:36px; margin:7px 0 }
+.numbers { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+.numbers div { border-left:1px solid #8faba0; padding-left:22px }
+.numbers dt { font:normal clamp(54px,6.6vw,98px)/1 var(--serif); color:#ffdf94; letter-spacing:-.055em }
+.blood-panel { background:var(--rose); color:#491e28 }
+.blood-grid { display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:8% }
+.blood-panel .label,.blood-panel .link { color:var(--red) }
+.blood-panel .buttons { margin-top:18px }
+.blood-panel h2 { max-width:13ch; margin-bottom:0 }
+.updates-list details { border-block-start:1px solid var(--rule) }
+.updates-list details:last-child { border-bottom:1px solid var(--rule) }
+summary { display:flex; align-items:center; gap:20px; min-height:78px; list-style:none; font-weight:bold; font-size:19px }
+summary::-webkit-details-marker { display:none }
+summary::after { content:"+"; margin-left:auto; font-weight:400; font-size:24px }
+details[open] summary::after { content:"−" }
+summary small { color:var(--muted); font-weight:500; font-size:15px; min-width:91px }
+details p { padding:0 30px 18px 0; color:var(--muted) }
+.involve { background:#e3eadf }
+.involve .links { display:grid }
+.involve .links a { display:flex; align-items:center; justify-content:space-between; min-height:60px; border-top:1px solid #758b78; font-size:21px; font-weight:650 }
+.foot { background:#102e26; color:white; padding:38px 0 14px }
+.foot-grid { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:35px }
+.foot p { max-width:32ch; color:#dce5dc }
+.foot .foot-links { display:flex; gap:0 15px; flex-wrap:wrap }
+.foot .end { margin-top:20px; border-top:1px solid #617a6d; padding-top:12px; font-size:15px }
+@media(prefers-reduced-motion:no-preference) {
+ .btn,.link .ico,.links .ico { transition:transform 150ms ease,background-color 150ms ease }
+ .btn:active { transform:translateY(2px) }
+ .mobnav:not([hidden]),details[open] p { animation:arrive 150ms ease-out }
+ @keyframes arrive { from { transform:translateY(-4px) } to { transform:none } }
+ @media(hover:hover) { .btn:hover { transform:translateY(-2px) } .link:hover .ico,.links a:hover .ico { transform:translateX(4px) } }
+}
+@media(max-width:1050px) {
+ .wrap { width:calc(100% - 64px) }
+ .nav { gap:12px } .bar { gap:10px } .bar .btn { padding-inline:12px }
+ .drive { grid-template-columns:1fr 2.4fr auto } .drive .ways { grid-column:2; grid-row:2; padding:0; border:0 } .drive { gap:6px 16px } .drive>.btn { grid-column:3; grid-row:1 / 3 }
+}
+@media(max-width:860px) {
+ .nav,.bar>.join { display:none } .menu { display:inline-flex } .bar>.blood { margin-left:auto }
+ .mobnav:not([hidden]) { display:grid; padding:10px 32px 18px; position:absolute; inset:100% 0 auto; background:var(--paper); border-bottom:1px solid var(--rule) }
+ .hero-copy { max-width:47% } .hero:after { background:linear-gradient(90deg,#112c24 0%,rgba(12,34,26,.94) 35%,rgba(12,34,26,.74) 53%,transparent 80%) }
+ .hero h1 { font-size:74px } .hero .buttons { align-items:flex-start } .hero-content { padding-block:50px }
+ .spread,.service-grid,.blood-grid { gap:5%; grid-template-columns:1fr 1.18fr }
+ .impact-grid { grid-template-columns:1fr } .numbers div:first-child { padding-left:0; border:0 }
+}
+@media(max-width:640px) {
+ :root { font-size:16px } .wrap { width:calc(100% - 36px) }
+ .bar { min-height:65px; gap:6px } .bar .brand { font-size:20px; gap:5px } .mark { width:32px; height:32px; font-size:22px }
+ .bar .btn,.menu { font-size:15px; padding-inline:9px }
+ .hero { display:flex; flex-direction:column } .hero-content { padding:32px 0 18px }
+ .hero-copy { max-width:none } .hero:after { display:none }
+ .hero .label { font-size:12px; letter-spacing:.08em } .hero h1 { font-size:clamp(60px,16vw,80px); margin:15px 0 }
+ .hero-copy>p:not(.label) { font-size:17px }
+ .hero-photo { position:static; z-index:auto; order:2; width:100%; height:auto; aspect-ratio:2; object-position:center 43% }
+ .hero .buttons { gap:8px; margin-top:18px } .hero .btn { font-size:15px; padding-inline:11px }
+ .drive { grid-template-columns:1fr auto; padding-block:22px; gap:9px }
+ .drive .state { grid-column:1/-1; font-size:15px } .drive h2 { font-size:29px } .drive .info,.drive .ways { grid-column:1/-1; grid-row:auto }
+ .drive>.btn { grid-column:1/-1; grid-row:auto; justify-self:start }
+ .spread,.service-grid,.blood-grid,.impact-grid,.foot-grid { grid-template-columns:1fr; gap:20px }
+ .block { padding-block:46px } .story h2,.updates h2,.involve h2 { margin-bottom:0 }
+ .service-grid figure { order:2 } .service-photo { aspect-ratio:1.95 } .values { gap:14px } .storytext { font-size:21px }
+ .numbers { gap:10px } .numbers dt { font-size:47px } .numbers dd { font-size:15px } .numbers div { padding-left:10px }
+ .impact { padding:33px 0 } .blood-panel h2 { max-width:15ch } summary { flex-wrap:wrap; gap:0 6px; padding-block:12px; font-size:18px } summary small { flex-basis:100% }
+ .foot-grid { gap:18px } .foot { padding-top:28px }
+}
+.nav a,.foot-links a { min-width:48px }
+.bar .btn,.menu { white-space:nowrap }
+.service-photo { display:block }
+.foot .end { max-width:none }
+.gallery-toggle { margin-top:8px; background:transparent; border:none; text-decoration:underline; text-underline-offset:4px; padding:0; min-height:48px; color:var(--ink); font-weight:650 }
+.gallery-dialog { width:min(680px,calc(100% - 32px)); max-height:90dvh; background:var(--paper); color:var(--ink); padding:20px; border:1px solid var(--rule); border-radius:8px }
+.gallery-dialog::backdrop { background:rgba(6,24,18,.78) }
+.gallery-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px }
+.gallery-head h2 { font-size:32px }
+.gallery-dialog figure+figure { margin-top:24px }
+.gallery-dialog img { display:block; width:100%; aspect-ratio:1.9; object-fit:cover; height:auto }
+@media(max-width:640px) {
+ .menu { width:48px; padding:0; flex:none }
+ .menu span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+ .bar { gap:10px }
+ .hero .buttons { gap:8px }
+ .hero .buttons .ico { display:none }
+ .hero-photo { object-position:center }
+ .hero .btn { padding-inline:9px }
+ .hero .label { font-size:12px }
+}
+.photo-credit { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 10px; border-bottom:1px solid var(--rule); margin-top:0 }
+.gallery-toggle { display:inline-flex; gap:6px; align-items:center; margin:0 }
+.blood-panel .label::before { display:none }
+.blood-panel .label .ico { width:24px; height:24px }
+@media(min-width:861px) {
+ .service-grid { padding-block:clamp(48px,4.5vw,76px) }
+ .service-photo { aspect-ratio:1.43 }
+ .drive .ways { border-left-color:#a4894d }
+}
+@media(max-width:640px) {
+ .story h2 br { display:none }
+ .story h2 br::after { content:" " }
+ .numbers dd { line-height:1.25; margin-top:5px }
+ .involve h2 { margin-bottom:10px }
+}
+</style>
+</head>
+<body id="home">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.5c-2 3.2-7 8.4-7 12.1a7 7 0 0 0 14 0c0-3.7-5-8.9-7-12.1Z"/><path d="M8.5 14.8a3.5 3.5 0 0 0 3.5 3.5"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v11l-9 4-9-4Zm0 0 9 4 9-4m-9 4v11M7.5 5l9 4"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <div class="bar wrap">
+  <a class="brand" href="#home" aria-label="UIUSSC home"><span class="mark" aria-hidden="true">US</span> UIUSSC</a>
+  <nav class="nav" aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#about">About</a><a href="#campaigns">Campaigns</a><a href="#updates">Updates</a><a href="#gallery">Gallery</a></nav>
+  <a class="btn outline join" href="#get-involved">Join UIUSSC</a>
+  <a class="btn blood" href="/blood"><svg class="ico" aria-hidden="true"><use href="#drop"/></svg> Request Blood</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="mobile-menu"><svg class="ico" aria-hidden="true"><use href="#bars"/></svg> <span>Menu</span></button>
+ </div>
+ <nav class="mobnav" aria-label="Mobile" id="mobile-menu" hidden><a href="#home" aria-current="page">Home</a><a href="#about">About</a><a href="#campaigns">Campaigns</a><a href="#updates">Updates</a><a href="#gallery">Gallery</a><a href="#get-involved">Join UIUSSC</a></nav>
+</header>
+<main id="main">
+ <section class="hero" aria-labelledby="hero-title">
+  <!-- placeholder: replace with club photo -->
+  <img class="hero-photo" alt="Hands serve rice from a large pot at a community meal in Punjab." src="https://images.unsplash.com/photo-1677128912094-36d988ce198b?auto=format&amp;fit=crop&amp;q=76&amp;w=800&amp;h=432&amp;crop=focalpoint&amp;fp-x=0.58&amp;fp-y=0.392"
+       srcset="https://images.unsplash.com/photo-1677128912094-36d988ce198b?auto=format&amp;fit=crop&amp;q=76&amp;w=480&amp;h=259&amp;crop=focalpoint&amp;fp-x=0.58&amp;fp-y=0.392 480w, https://images.unsplash.com/photo-1677128912094-36d988ce198b?auto=format&amp;fit=crop&amp;q=76&amp;w=800&amp;h=432&amp;crop=focalpoint&amp;fp-x=0.58&amp;fp-y=0.392 800w, https://images.unsplash.com/photo-1677128912094-36d988ce198b?auto=format&amp;fit=crop&amp;q=76&amp;w=1280&amp;h=691&amp;crop=focalpoint&amp;fp-x=0.58&amp;fp-y=0.392 1280w, https://images.unsplash.com/photo-1677128912094-36d988ce198b?auto=format&amp;fit=crop&amp;q=76&amp;w=1680&amp;h=907&amp;crop=focalpoint&amp;fp-x=0.58&amp;fp-y=0.392 1680w"
+       sizes="100vw" width="1280" height="850" fetchpriority="high">
+  <div class="hero-content wrap"><div class="hero-copy">
+   <p class="label">United International University · Dhaka</p>
+   <h1 id="hero-title">Here for<br><em>each other.</em></h1>
+   <p>We’re UIU’s student-run Social Services Club. Together we collect winter clothes, organise relief and help families find blood donors.</p>
+   <div class="buttons"><a class="btn gold" href="#get-involved">Join as a Volunteer <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn outline" href="#campaigns">Explore Campaigns</a></div>
+   <a class="link" href="/donate">Become a Blood Donor <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div></div>
+ </section>
+ <section class="campaign" id="campaigns" aria-label="Current campaign">
+  <div class="drive wrap" id="active-drive">
+   <span class="state">Running now</span>
+   <div class="info"><h2>Winter Warmth Drive</h2><p>9–14 December · UIU Student Centre</p></div>
+   <div class="ways"><strong class="eyeline">5 days left</strong><p>Donate clothes or volunteer.</p></div>
+   <a class="btn" href="#winter-notice">Drive details <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="drive wrap" id="no-drive" hidden>
+   <span class="state">Between drives</span>
+   <div class="info"><h2>More to come</h2><p>Our next campaign will appear here.</p></div>
+   <div class="ways"><p>You can join the volunteer team any time.</p></div><a class="btn" href="#get-involved">Get involved <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </section>
+ <section class="story block wrap spread" id="about" aria-labelledby="about-title">
+  <div><p class="label">Who we are</p><h2 id="about-title">It starts <br>with <em>students.</em></h2></div>
+  <div><p class="storytext">Between classes, we turn a corner of campus into a collection point. Our neighbours tell us what they need. Students sort, pack and deliver it together.</p>
+   <dl class="values"><div><dt>Compassion</dt><dd>Listen before offering help.</dd></div><div><dt>Responsibility</dt><dd>Take care of every donation.</dd></div><div><dt>Collaboration</dt><dd>Work alongside local groups.</dd></div><div><dt>Impact</dt><dd>Report what reaches families.</dd></div></dl>
+  </div>
+ </section>
+ <section class="services block wrap service-grid" aria-labelledby="service-title">
+  <figure id="gallery">
+   <!-- placeholder: replace with club photo -->
+   <img class="service-photo" alt="Six students in uniform high-five as they sit together on an outdoor staircase." src="https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=640"
+       srcset="https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=400 400w, https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=640 640w, https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=960 960w"
+       sizes="(max-width:640px) 100vw, 45vw" width="1280" height="850" loading="lazy" decoding="async">
+   <figcaption class="photo-credit"><span>Students between classes, India.</span><button type="button" class="gallery-toggle" aria-haspopup="dialog">Photo gallery <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></figcaption>
+  </figure>
+  <div><p class="label">Areas of service</p><h2 id="service-title">How we help</h2>
+   <div class="service-row"><svg class="ico" aria-hidden="true"><use href="#drop"/></svg><div><h3>Blood donation support</h3><p>Connect verified UIU students with donors who are ready to help.</p></div></div>
+   <div class="service-row"><svg class="ico" aria-hidden="true"><use href="#box"/></svg><div><h3>Relief and donation drives</h3><p>Collect clothes and essentials, then get them to families through local partners.</p></div></div>
+   <div class="service-row"><svg class="ico" aria-hidden="true"><use href="#people"/></svg><div><h3>Community campaigns</h3><p>Bring students and neighbours together for practical work around Dhaka.</p></div></div>
+  </div>
+ </section>
+ <section class="impact" aria-labelledby="impact-title"><div class="wrap impact-grid">
+  <div><p class="label">Our impact</p><h2 id="impact-title">Past drives</h2></div>
+  <dl class="numbers"><div><dt>180</dt><dd>Items collected</dd></div><div><dt>70</dt><dd>Families reached</dd></div><div><dt>32</dt><dd>Volunteers</dd></div></dl>
+ </div></section>
+ <section class="blood-panel block" id="blood-service" aria-labelledby="blood-title"><div class="wrap blood-grid">
+  <div><p class="label"><svg class="ico" aria-hidden="true"><use href="#drop"/></svg> Blood service</p><h2 id="blood-title">Find a <em>blood donor.</em></h2></div>
+  <div><p>Only verified UIU students can request blood. We show one donor’s number at a time so you can contact them directly. Donors can pause or leave at any time.</p>
+   <div class="buttons"><a class="btn blood" href="/blood">Request Blood <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a><a class="link" href="/donate">Become a Donor <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></div></div>
+ </div></section>
+ <section class="updates block wrap spread" id="updates" aria-labelledby="updates-title">
+  <div><p class="label">Latest updates</p><h2 id="updates-title">Club notices</h2></div>
+  <div class="updates-list"><details id="winter-notice"><summary><small>9 December</small>Winter collection opens</summary><p>Bring clean, dry sweaters, shawls and blankets to the UIU Student Centre, 10 am–4 pm, through 14 December. Volunteers at the desk can help you sign up to sort clothes.</p></details>
+   <details><summary><small>6 December</small>New volunteer welcome</summary><p>Meet the team at the Student Centre on 12 December at 2 pm. First-time volunteers are welcome. Drop in between classes.</p></details>
+   <details><summary><small>2 December</small>Check your donor availability</summary><p>If you’ve joined the blood service, check that your availability is up to date before the semester break.</p></details>
+  </div>
+ </section>
+ <section class="involve block" id="get-involved" aria-labelledby="involve-title"><div class="wrap spread">
+  <div><p class="label">Get involved</p><h2 id="involve-title">Take part.</h2><p>Give an afternoon, a warm layer or a place to meet.</p></div>
+  <div class="links">
+   <a href="mailto:volunteer@example.invalid?subject=Volunteer%20with%20UIUSSC">Volunteer with us <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a href="mailto:drives@example.invalid?subject=Donate%20to%20a%20drive">Donate to a drive <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a href="mailto:partners@example.invalid?subject=Partner%20with%20UIUSSC">Partner with UIUSSC <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </div></section>
+</main>
+<footer class="foot"><div class="wrap">
+ <div class="foot-grid"><div><a class="brand" href="#home"><span class="mark" aria-hidden="true">US</span> UIUSSC</a><p>Social Services Club<br>United International University, Dhaka</p></div>
+ <div><strong>Explore</strong><nav class="foot-links" aria-label="Footer"><a href="#about">About</a><a href="#campaigns">Campaigns</a><a href="#updates">Updates</a><a href="#gallery">Gallery</a></nav></div>
+ <div><strong>Get in touch</strong><div class="foot-links"><a href="mailto:club@example.invalid">club@example.invalid</a><a href="https://www.facebook.com/uiussc.example">Facebook</a></div></div></div>
+ <p class="end">© UIUSSC · Dhaka, Bangladesh</p>
+</div></footer>
+<dialog class="gallery-dialog" aria-labelledby="gallery-title">
+ <div class="gallery-head"><h2 id="gallery-title">Photo gallery</h2><form method="dialog"><button class="btn" autofocus>Close</button></form></div>
+ <figure>
+  <!-- placeholder: replace with club photo -->
+  <img class="service-photo" alt="Six students in uniform high-five as they sit together on an outdoor staircase." src="https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=640"
+       srcset="https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=400 400w, https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=640 640w, https://images.unsplash.com/photo-1782468476932-b7f27b2e27b2?auto=format&amp;fit=crop&amp;q=76&amp;w=960 960w"
+       sizes="(max-width:640px) 100vw, 45vw" width="1280" height="850" loading="lazy" decoding="async">
+  <figcaption>Students between classes, India.</figcaption></figure>
+ <figure>
+  <!-- placeholder: replace with club photo -->
+  <img class="gallery-photo" alt="People prepare food over steaming pots in a large kitchen." src="https://images.unsplash.com/photo-1735069150297-6ce8130621c1?auto=format&amp;fit=crop&amp;q=76&amp;w=640"
+       srcset="https://images.unsplash.com/photo-1735069150297-6ce8130621c1?auto=format&amp;fit=crop&amp;q=76&amp;w=400 400w, https://images.unsplash.com/photo-1735069150297-6ce8130621c1?auto=format&amp;fit=crop&amp;q=76&amp;w=640 640w, https://images.unsplash.com/photo-1735069150297-6ce8130621c1?auto=format&amp;fit=crop&amp;q=76&amp;w=960 960w"
+       sizes="(max-width:640px) 90vw, 640px" width="1280" height="850" loading="lazy" decoding="async">
+  <figcaption>Preparing a meal together in Mehmoodpur Maafi, India.</figcaption></figure>
+</dialog>
+<script>
+const gallery = document.querySelector('.gallery-dialog');
+document.querySelector('.gallery-toggle').addEventListener('click', () => gallery.showModal());
+const menu = document.querySelector('.menu');
+const mobileNav = document.getElementById('mobile-menu');
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  mobileNav.hidden = !open;
+}
+menu.addEventListener('click', () => setMenu(mobileNav.hidden));
+mobileNav.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  setMenu(false);
+  const target = document.querySelector(link.hash);
+  target.setAttribute('tabindex', '-1');
+  target.focus({preventScroll:true});
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !mobileNav.hidden) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+matchMedia('(min-width:861px)').addEventListener('change', () => setMenu(false));
+function expandNotice() {
+  if (location.hash === '#winter-notice') document.getElementById('winter-notice').open = true;
+}
+document.querySelector('a[href="#winter-notice"]').addEventListener('click', () => {
+  document.getElementById('winter-notice').open = true;
+});
+window.addEventListener('hashchange', expandNotice);
+expandNotice();
+if (new URLSearchParams(location.search).get('campaign') === 'none') {
+  document.getElementById('active-drive').hidden = true;
+  document.getElementById('no-drive').hidden = false;
+}
+</script>
+</body>
+</html>
